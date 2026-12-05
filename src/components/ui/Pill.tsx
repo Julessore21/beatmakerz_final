@@ -10,7 +10,7 @@ export type PillTone = "solid" | "accent" | "soft" | "line" | "ink";
 
 const BASE =
   "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-mono uppercase tracking-[0.14em] transition-[background-color,color,border-color,transform,opacity] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40";
-const SIZES = { md: "h-11 px-5 text-[11px]", lg: "h-14 px-7 text-[12px]" } as const;
+const SIZES = { md: "h-11 px-5 text-[11px]", lg: "h-14 px-4 text-[11px] sm:px-7 sm:text-[12px]" } as const;
 const TONES: Record<PillTone, string> = {
   solid: "bg-fg text-ink hover:bg-white/85",
   accent: "bg-accent text-white hover:bg-accent/85",

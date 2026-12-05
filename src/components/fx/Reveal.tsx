@@ -20,11 +20,12 @@ export function RevealLines({ lines, className, delay = 0, as: Tag = "h1" }: { l
         // L'espace entre deux lignes ne se voit pas, mais le texte copié ou cherché reste « Ton panier est vide. ».
         <Fragment key={l + i}>
           {i > 0 && " "}
-          <span className="block overflow-hidden pb-[0.08em]" aria-hidden="true">
+          {/* Le masque déborde un peu vers le haut (sans rien décaler) : les accents des capitales (« É ») ne sont pas coupés. */}
+          <span className="-mt-[0.14em] block overflow-hidden pb-[0.08em] pt-[0.14em]" aria-hidden="true">
             <motion.span
               className="block"
-              initial={reduce ? false : { y: "110%" }}
-              animate={shown ? { y: "0%" } : { y: "110%" }}
+              initial={reduce ? false : { y: "130%" }}
+              animate={shown ? { y: "0%" } : { y: "130%" }}
               transition={{ duration: 1, ease: EASE, delay: delay + i * 0.09 }}
             >
               {l}
