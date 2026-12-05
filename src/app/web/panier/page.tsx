@@ -7,7 +7,7 @@ import { Loader2, Lock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart, type CartLine } from "@/context/CartContext";
 import { useAudio } from "@/context/AudioPlayerContext";
-import { cheapest, type Beat } from "@/lib/catalog";
+import type { Beat } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { useCatalog } from "@/lib/useCatalog";
 import { cn } from "@/lib/cn";
@@ -17,8 +17,7 @@ import { FormError } from "@/components/ui/LineField";
 import { PageHero } from "@/components/ui/PageHero";
 import { pill } from "@/components/ui/Pill";
 import { SectionBar } from "@/components/ui/SectionBar";
-import { AddToCart } from "@/components/shop/AddToCart";
-import { BeatCover } from "@/components/shop/BeatCover";
+import { BeatCard } from "@/components/shop/BeatCard";
 import { Cover } from "@/components/shop/Cover";
 import { PlayToggle } from "@/components/shop/PlayToggle";
 import { WaiverCheck } from "@/components/shop/WaiverCheck";
@@ -234,42 +233,10 @@ function EmptyCart({ beats }: { beats: Beat[] | null }) {
                     <div className="skeleton mt-4 h-5 w-2/3" />
                   </div>
                 ))
-              : latest.map((b, i) => <LatestCard key={b.id} beat={b} index={i} queue={latest} />)}
+              : latest.map((b, i) => <BeatCard key={b.id} beat={b} queue={latest} delay={i * 0.08} />)}
           </div>
         </section>
       ) : null}
     </>
-  );
-}
-
-function LatestCard({ beat, index, queue }: { beat: Beat; index: number; queue: Beat[] }) {
-  const { track, isPlaying } = useAudio();
-  const playing = track?.id === beat.id && isPlaying;
-  const price = cheapest(beat);
-  return (
-    <FadeUp delay={index * 0.08} y={16}>
-      <div className="group relative">
-        <Link href={`/web/prod/${beat.id}`} aria-label={`Fiche de ${beat.title}`} className="block">
-          <BeatCover
-            id={beat.id}
-            title={beat.title}
-            genres={beat.genres}
-            bpm={beat.bpm}
-            keyName={beat.key}
-            url={beat.coverUrl}
-            playing={playing}
-            className="aspect-[4/5] w-full rounded-[20px] border border-white/10 transition-transform duration-500 group-hover:scale-[0.985]"
-          />
-        </Link>
-        {beat.previewUrl && <PlayToggle beat={beat} queue={queue} size="cover" tone="solid" className="absolute bottom-3 right-3" />}
-      </div>
-      <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
-        <div className="w-full min-w-0 sm:w-auto">
-          <p className="truncate text-[17px] font-medium tracking-[-0.01em]">{beat.title}</p>
-          <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-[0.14em] text-fg-faint">{[beat.genres[0], beat.bpm ? `${beat.bpm} BPM` : null].filter(Boolean).join(" · ")}</p>
-        </div>
-        {price && <AddToCart beat={beat} />}
-      </div>
-    </FadeUp>
   );
 }

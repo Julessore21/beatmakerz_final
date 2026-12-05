@@ -89,6 +89,19 @@
     background: #121216;
   }
 
+  /* Liste déroulante en pilule mono (filtres du catalogue) : la vraie liste du système, habillée. */
+  select.select-pill {
+    @apply h-11 w-full cursor-pointer appearance-none truncate rounded-full border border-line-strong bg-transparent pl-4 pr-9 font-mono text-[10px] uppercase tracking-[0.06em] text-fg
+      transition-colors hover:bg-white/[0.04] focus:border-accent focus:outline-none sm:pl-5 sm:pr-10 sm:text-[11px] sm:tracking-[0.14em];
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  select.select-pill option {
+    background: #121216;
+    text-transform: none;
+  }
+
   textarea.field {
     @apply h-auto min-h-[120px] py-3 leading-relaxed;
   }
