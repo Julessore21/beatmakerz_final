@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/Button";
-import { LogoMark } from "@/components/Logo";
+import { FadeUp, RevealLines } from "@/components/fx/Reveal";
+import { Tag } from "@/components/fx/Scramble";
+import { DashList } from "@/components/ui/DashList";
+import { FormError, LineField } from "@/components/ui/LineField";
+import { pill } from "@/components/ui/Pill";
 
 /** Les messages de l'API, en français. */
 function explain(message: string, mode: "login" | "register"): string {
@@ -58,81 +61,121 @@ export function AuthForm() {
   };
 
   return (
-    <div className="container-site flex min-h-[70vh] items-center justify-center py-12">
-      <div className="w-full max-w-[400px]">
-        <div className="flex flex-col items-center text-center">
-          <LogoMark className="h-10 w-10" />
-          <h1 className="mt-6 text-[28px] font-semibold tracking-[-0.02em]">{mode === "login" ? "Content de te revoir" : "Crée ton compte"}</h1>
-          <p className="mt-2 text-[15px] text-fg-muted">
-            {forPayment ? "Ton panier est gardé. Il ne reste que cette étape avant le paiement." : mode === "login" ? "Retrouve tes achats et tes téléchargements." : "Tes prods achetées t’y attendront, à télécharger quand tu veux."}
-          </p>
-        </div>
-
-        <div className="mt-8 grid grid-cols-2 rounded-full border border-line bg-ink-850 p-1" role="tablist">
-          {(["login", "register"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              onClick={() => (setMode(m), setError(null))}
-              className={cn("h-9 rounded-full text-[14px] font-medium transition-colors", mode === m ? "bg-fg text-ink" : "text-fg-muted hover:text-fg")}
-            >
-              {m === "login" ? "Se connecter" : "Créer un compte"}
-            </button>
-          ))}
-        </div>
-
-        <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-4" noValidate>
-          {mode === "register" && (
-            <Field label="Nom d’artiste">
-              <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" placeholder="Ton blaze" />
-            </Field>
+    <div className="container-site grid items-start gap-14 pt-8 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20">
+      <div className="min-w-0 lg:sticky lg:top-28">
+        <Tag className="eyebrow">{forPayment ? "Avant le paiement" : "Ton compte"}</Tag>
+        <RevealLines
+          key={mode}
+          lines={mode === "login" ? ["Content de", "te revoir."] : ["Crée ton", "compte."]}
+          className="mt-6 text-[clamp(56px,8.6vw,128px)] font-medium leading-[0.88] tracking-[-0.055em]"
+        />
+        <p className="mt-8 max-w-md text-[20px] leading-[1.4] tracking-[-0.015em] sm:text-[22px]">
+          {forPayment ? (
+            <>
+              Ton panier est gardé. <span className="text-fg-faint">Il ne reste que cette étape avant le paiement.</span>
+            </>
+          ) : mode === "login" ? (
+            <>
+              Retrouve tes achats <span className="text-fg-faint">et tes téléchargements.</span>
+            </>
+          ) : (
+            <>
+              Tes prods achetées t’y attendront, <span className="text-fg-faint">à télécharger quand tu veux.</span>
+            </>
           )}
-          <Field label="Adresse mail">
-            <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="toi@exemple.fr" />
-          </Field>
-          <Field label="Mot de passe">
-            <input className="field" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder={mode === "register" ? "8 caractères minimum" : undefined} />
-          </Field>
-          {error && <p className="rounded-lg bg-white/[0.05] px-3 py-2.5 text-[14px] text-fg">{error}</p>}
-          <Button type="submit" size="lg" className="w-full" disabled={busy}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === "login" ? "Se connecter" : forPayment ? "Créer mon compte et continuer" : "Créer mon compte"}
-          </Button>
-        </form>
+        </p>
 
-        {mode === "login" && (
-          <p className="mt-6 text-center text-[13px] text-fg-faint">
-            Mot de passe oublié ?{" "}
-            <Link href="/web/contact" className="text-fg-muted underline underline-offset-4 hover:text-fg">
-              Écris-nous
-            </Link>
-          </p>
-        )}
-        {mode === "register" && (
-          <p className="mt-6 text-center text-[12px] leading-relaxed text-fg-faint">
-            En créant ton compte, tu acceptes les{" "}
-            <Link href="/web/cgu" className="underline underline-offset-2 hover:text-fg">
-              conditions d’utilisation
-            </Link>{" "}
-            et la{" "}
-            <Link href="/web/politique" className="underline underline-offset-2 hover:text-fg">
-              politique de confidentialité
-            </Link>
-            .
-          </p>
+        {forPayment ? (
+          <ol className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-6 font-mono text-[11px] uppercase tracking-[0.14em]" aria-label="Étapes du paiement">
+            <li className="flex items-center gap-2 text-fg-muted">
+              <Check className="h-3.5 w-3.5 text-accent" strokeWidth={2.5} aria-hidden="true" />
+              01 Panier
+            </li>
+            <li aria-hidden="true" className="text-fg-faint">
+              —
+            </li>
+            <li className="text-fg" aria-current="step">
+              02 Compte
+            </li>
+            <li aria-hidden="true" className="text-fg-faint">
+              —
+            </li>
+            <li className="text-fg-faint">03 Paiement</li>
+          </ol>
+        ) : (
+          <DashList
+            className="mt-10 border-t border-line pt-6"
+            items={["Tes prods achetées, à télécharger quand tu veux", "Ton panier te suit quand tu te connectes", "Un compte seulement pour payer : l’écoute reste libre"]}
+          />
         )}
       </div>
-    </div>
-  );
-}
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-fg-muted">{label}</span>
-      {children}
-    </label>
+      <FadeUp className="min-w-0" delay={0.15}>
+        <div className="rounded-[28px] border border-line-strong bg-ink-800 p-6 sm:p-9">
+          <div className="grid grid-cols-2 rounded-full border border-line bg-ink-850 p-1" role="tablist" aria-label="Se connecter ou créer un compte">
+            {(["login", "register"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={mode === m}
+                onClick={() => (setMode(m), setError(null))}
+                className={cn("h-10 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] transition-colors", mode === m ? "bg-fg text-ink" : "text-fg-muted hover:text-fg")}
+              >
+                {m === "login" ? "Se connecter" : "Créer un compte"}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={(e) => void submit(e)} className="mt-10 space-y-8" noValidate>
+            {mode === "register" && (
+              <LineField label="Nom d’artiste">
+                <input className="field-line" value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" placeholder="Ton blaze" />
+              </LineField>
+            )}
+            <LineField label="Adresse mail">
+              <input className="field-line" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="toi@exemple.fr" />
+            </LineField>
+            <LineField label="Mot de passe" hint={mode === "register" ? "8 caractères minimum" : undefined}>
+              <input
+                className="field-line"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                placeholder={mode === "register" ? "8 caractères minimum" : undefined}
+              />
+            </LineField>
+            {error && <FormError>{error}</FormError>}
+            <button type="submit" className={pill("solid", "w-full", "lg")} disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {mode === "login" ? "[ Se connecter ]" : forPayment ? "[ Créer et continuer ]" : "[ Créer mon compte ]"}
+            </button>
+          </form>
+
+          {mode === "login" && (
+            <p className="mt-8 border-t border-line pt-6 text-[14px] text-fg-muted">
+              Mot de passe oublié ?{" "}
+              <Link href="/web/contact" className="text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent">
+                Écris-nous
+              </Link>
+            </p>
+          )}
+          {mode === "register" && (
+            <p className="mt-8 border-t border-line pt-6 text-[13px] leading-relaxed text-fg-muted">
+              En créant ton compte, tu acceptes les{" "}
+              <Link href="/web/cgu" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent">
+                conditions d’utilisation
+              </Link>{" "}
+              et la{" "}
+              <Link href="/web/politique" className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent">
+                politique de confidentialité
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+      </FadeUp>
+    </div>
   );
 }

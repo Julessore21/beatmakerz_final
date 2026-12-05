@@ -8,9 +8,14 @@ import { useAuth } from "@/context/AuthContext";
 import { fetchDownloadUrl, fetchOrders, type Order, type PurchasedItem } from "@/lib/services/user-api";
 import { FORMAT_LABEL } from "@/lib/catalog";
 import { formatDate, formatPrice } from "@/lib/format";
-import { ButtonLink } from "@/components/ui/Button";
-import { PageTitle } from "@/components/ui/PageTitle";
+import { FadeUp } from "@/components/fx/Reveal";
+import { FormError } from "@/components/ui/LineField";
+import { PageHero } from "@/components/ui/PageHero";
+import { pill } from "@/components/ui/Pill";
+import { SectionBar } from "@/components/ui/SectionBar";
 import { Cover } from "@/components/shop/Cover";
+
+const two = (n: number) => String(n).padStart(2, "0");
 
 export default function AccountPage() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -31,59 +36,83 @@ export default function AccountPage() {
 
   if (isLoading || !isAuthenticated)
     return (
-      <div className="grid min-h-[50vh] place-items-center">
-        <Loader2 className="h-6 w-6 animate-spin text-fg-faint" />
+      <div className="grid min-h-[50vh] place-items-center" aria-busy="true">
+        <Loader2 className="h-6 w-6 animate-spin text-fg-faint" aria-label="Chargement du compte" />
       </div>
     );
 
   const items = (orders ?? []).flatMap((o) => o.items.map((it) => ({ order: o, item: it })));
 
-  return (
-    <div className="container-site pt-10 sm:pt-14">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <PageTitle eyebrow="Mon compte" title={user?.displayName ? `Salut ${user.displayName}` : "Mon compte"} text={user?.email} />
-        <button
-          type="button"
-          onClick={() => void logout().then(() => router.replace("/"))}
-          className="inline-flex items-center gap-2 self-start rounded-full border border-line px-4 py-2 text-[14px] text-fg-muted hover:text-fg sm:self-auto"
-        >
-          <LogOut className="h-4 w-4" />
-          Se déconnecter
-        </button>
-      </div>
 
-      <section className="mt-12">
-        <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Mes prods</h2>
-        <p className="mt-1 text-[14px] text-fg-muted">Télécharge tes fichiers quand tu veux. Chaque lien est valable quelques minutes, un nouveau se crée à chaque clic.</p>
-        <div className="mt-6">
-          {error ? (
-            <p className="card px-6 py-10 text-center text-fg-muted">{error}</p>
-          ) : orders === null ? (
-            <div className="grid min-h-[20vh] place-items-center">
-              <Loader2 className="h-6 w-6 animate-spin text-fg-faint" />
-            </div>
-          ) : items.length === 0 ? (
-            <div className="card flex flex-col items-center gap-4 px-6 py-14 text-center">
-              <p className="font-medium">Pas encore d’achat</p>
-              <p className="text-[14px] text-fg-muted">Tes prods achetées apparaîtront ici, prêtes à télécharger.</p>
-              <ButtonLink href="/web/catalogue" variant="secondary">
-                Voir le catalogue
-              </ButtonLink>
-            </div>
-          ) : (
-            <ul className="divide-y divide-line rounded-card border border-line bg-ink-850">
-              {items.map(({ order, item }) => (
-                <Purchase key={item._id} order={order} item={item} />
+  return (
+    <>
+      <PageHero
+        tag="Mon compte"
+        lines={user?.displayName ? ["Salut", `${user.displayName}.`] : ["Mon", "compte."]}
+        text={
+          <p>
+            Tes prods achetées, <span className="text-fg-faint">à télécharger quand tu veux.</span>
+          </p>
+        }
+        aside={
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6">
+            {user?.email && <p className="font-mono text-[12px] tracking-[0.04em] text-fg-muted">{user.email}</p>}
+            <button
+              type="button"
+              onClick={() => void logout().then(() => router.replace("/"))}
+              className="inline-flex min-h-[44px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted transition-colors hover:text-fg sm:min-h-0"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />[ Se déconnecter ]
+            </button>
+          </div>
+        }
+      />
+
+      <section className="container-site pt-20 sm:pt-28" aria-labelledby="mes-prods">
+        <h2 id="mes-prods" className="sr-only">
+          Mes prods
+        </h2>
+        <SectionBar tag={orders && items.length ? `Mes prods · ${two(items.length)}` : "Mes prods"} link={{ href: "/web/catalogue", label: "Le catalogue" }} />
+        {error ? (
+          <FormError className="mt-8">{error}</FormError>
+        ) : orders === null ? (
+          <div className="divide-y divide-line" aria-busy="true" aria-label="Chargement de tes achats">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex items-center gap-5 py-7">
+                <div className="skeleton h-20 w-20 rounded-[16px] sm:h-24 sm:w-24" />
+                <div className="flex-1 space-y-3">
+                  <div className="skeleton h-6 w-48" />
+                  <div className="skeleton h-3 w-56" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <FadeUp className="py-16 sm:py-24">
+            <p className="text-[clamp(36px,4.4vw,56px)] font-medium leading-[0.98] tracking-[-0.04em]">Pas encore d’achat.</p>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-fg-muted">Tes prods achetées apparaîtront ici, prêtes à télécharger.</p>
+            <Link href="/web/catalogue" className={pill("solid", "mt-8")}>
+              [ Voir le catalogue ]
+            </Link>
+          </FadeUp>
+        ) : (
+          <>
+            <ul className="divide-y divide-line">
+              {items.map(({ order, item }, i) => (
+                <Purchase key={item._id} order={order} item={item} index={i} />
               ))}
             </ul>
-          )}
-        </div>
+            <p className="mt-2 border-t border-line pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-fg-faint">
+              Chaque lien de téléchargement est valable quelques minutes : un nouveau se crée à chaque clic.
+            </p>
+          </>
+        )}
       </section>
-    </div>
+    </>
   );
 }
 
-function Purchase({ order, item }: { order: Order; item: PurchasedItem }) {
+function Purchase({ order, item, index }: { order: Order; item: PurchasedItem; index: number }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const files = item.files ?? ["mp3"];
@@ -101,36 +130,34 @@ function Purchase({ order, item }: { order: Order; item: PurchasedItem }) {
     }
   };
 
+  const meta = [`Licence ${item.license?.code ?? "—"}`, formatDate(order.createdAt), formatPrice(item.unitPriceCents, order.currency)].filter(Boolean).join(" · ");
+
   return (
-    <li className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-      <div className="flex min-w-0 flex-1 items-center gap-4">
-        <Cover id={item.beatId} url={item.beat?.coverUrl ?? null} title={title} genres={item.beat?.genres} className="h-14 w-14 shrink-0 rounded-lg" />
+    <li className="grid gap-5 py-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8">
+      <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+        <Cover id={item.beatId} url={item.beat?.coverUrl ?? null} title={title} genres={item.beat?.genres} className="h-20 w-20 shrink-0 rounded-[16px] border border-white/10 sm:h-24 sm:w-24 sm:rounded-[20px]" />
         <div className="min-w-0">
-          <Link href={`/web/prod/${item.beatId}`} className="block truncate font-medium hover:underline">
+          <p className="font-mono text-[11px] tracking-[0.14em] text-fg-faint">{two(index + 1)}</p>
+          <Link href={`/web/prod/${item.beatId}`} className="mt-1 block truncate text-[22px] font-medium leading-tight tracking-[-0.03em] hover:underline hover:decoration-1 hover:underline-offset-4 sm:text-[30px]">
             {title}
           </Link>
-          <p className="meta mt-1">
-            Licence {item.license?.code ?? "—"} · {formatDate(order.createdAt)} · {formatPrice(item.unitPriceCents, order.currency)}
-          </p>
-          {error && <p className="mt-1 text-[13px] text-fg">{error}</p>}
+          <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-fg-muted">{meta}</p>
+          {error && (
+            <p role="alert" className="mt-2 text-[14px] text-fg">
+              {error}
+            </p>
+          )}
         </div>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 sm:justify-end">
         {order.status === "refunded" ? (
-          <span className="text-[13px] text-fg-faint">Remboursée</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-faint">[ Remboursée ]</span>
         ) : !item.downloadable || files.length === 0 ? (
-          <span className="text-[13px] text-fg-faint">Fichiers en préparation, écris-nous si ça dure.</span>
+          <span className="max-w-[260px] text-[14px] text-fg-muted">Fichiers en préparation, écris-nous si ça dure.</span>
         ) : (
-          files.map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => void download(f)}
-              disabled={busy !== null}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-line-strong px-4 text-[13px] font-medium transition-colors hover:bg-fg hover:text-ink disabled:opacity-50"
-            >
-              {busy === f ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-              {FORMAT_LABEL[f] ?? f.toUpperCase()}
+          files.map((f, i) => (
+            <button key={f} type="button" onClick={() => void download(f)} disabled={busy !== null} className={pill(i === 0 ? "solid" : "line")} aria-label={`Télécharger ${title} en ${FORMAT_LABEL[f] ?? f.toUpperCase()}`}>
+              {busy === f ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}[ {FORMAT_LABEL[f] ?? f.toUpperCase()} ]
             </button>
           ))
         )}
