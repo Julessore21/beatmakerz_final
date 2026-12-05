@@ -73,7 +73,7 @@ export default function Home() {
             <div className="hidden lg:block" />
           </div>
         ) : featured.length ? (
-          <div className="space-y-16 sm:space-y-28">
+          <div>
             {featured.map((b, i) => (
               <Showcase key={b.id} beat={b} index={i} total={featured.length} queue={featured} />
             ))}
@@ -135,7 +135,7 @@ export default function Home() {
         <div className="flex flex-col gap-10 border-t border-line pt-10 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Tag className="eyebrow text-fg-muted">Sur TikTok</Tag>
-            <p className="mt-4 text-[clamp(72px,13vw,200px)] font-medium leading-[0.85] tracking-[-0.06em] tabular-nums">
+            <p className="mt-4 text-[clamp(72px,13vw,200px)] font-medium leading-[0.85] tracking-[-0.015em] tabular-nums">
               <CountUp to={40000} />
             </p>
             <p className="mt-4 text-[20px] text-fg-muted">abonnés écoutent nos prods.</p>
@@ -267,66 +267,82 @@ function NowCard({ beat, queue }: { beat: Beat; queue: Beat[] }) {
   );
 }
 
+/**
+ * Les cartes de la sélection prennent la scène l'une après l'autre, au fil du défilement (natif, jamais intercepté) :
+ * chaque carte occupe un bloc de 130 % de la hauteur d'écran et y reste collée sur 100 %. Elle arrive petite,
+ * grandit jusqu'à remplir l'écran sous l'en-tête, tient un instant, puis rapetisse pendant que la suivante grandit
+ * à sa place. En mouvement réduit : ni échelle ni collage, les cartes restent à leur taille.
+ */
+const STAGE = 1.3;
+const HOLD: [number, number] = [1 / (1 + STAGE), STAGE / (1 + STAGE)];
+
 /** Une prod présentée en grand : la pochette à gauche, sa fiche à droite (façon fiche projet). */
 function Showcase({ beat, index, total, queue }: { beat: Beat; index: number; total: number; queue: Beat[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
-  const scale = useTransform(scrollYProgress, [0, 0.35], [0.92, 1]);
+  const scale = useTransform(scrollYProgress, [0, HOLD[0], HOLD[1], 1], [0.6, 1, 1, 0.6]);
+  const opacity = useTransform(scrollYProgress, [0, HOLD[0], HOLD[1], 1], [0.35, 1, 1, 0.35]);
+  // Elle grandit depuis son bord haut et rapetisse vers son bord bas : les deux cartes restent proches, sans trou noir entre elles.
+  const transformOrigin = useTransform(scrollYProgress, (p) => (p < 0.5 ? "50% 0%" : "50% 100%"));
   const { track, isPlaying, toggle } = useAudio();
   const { add, has, open } = useCart();
   const playing = track?.id === beat.id && isPlaying;
   const price = cheapest(beat);
   const priceLabel = price ? formatPrice(price.priceCents, price.currency) : null;
   const inCart = has(beat.id);
-  const rows: [string, string][] = [
+  const rows: [string, string, boolean?][] = [
     ["Prod", beat.title],
     ["Tempo", beat.bpm ? `${beat.bpm} BPM` : "—"],
     ["Tonalité", beat.key ?? "—"],
-    ["Genre", beat.genres.slice(0, 2).join(", ") || "—"],
-    ["Fichiers", beat.formats.filter((f) => f !== "stems").map((f) => FORMAT_LABEL[f] ?? f).join(" + ") || "—"],
+    ["Genre", beat.genres.slice(0, 2).join(", ") || "—", true],
+    ["Fichiers", beat.formats.filter((f) => f !== "stems").map((f) => FORMAT_LABEL[f] ?? f).join(" + ") || "—", true],
   ];
 
   return (
-    <div ref={ref} className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16">
-      <Link href={`/web/prod/${beat.id}`} className="block" aria-label={`Fiche de ${beat.title}`}>
-        <motion.div style={reduce ? undefined : { y, scale }}>
-          <BeatCover id={beat.id} title={beat.title} genres={beat.genres} bpm={beat.bpm} keyName={beat.key} url={beat.coverUrl} index={index} playing={playing} className="aspect-[4/5] w-full rounded-[28px] border border-white/10" />
-        </motion.div>
-      </Link>
-      <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-faint">
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-        </p>
-        <dl className="mt-6 space-y-2.5 font-mono text-[12px] uppercase tracking-[0.12em]">
-          {rows.map(([k, v], i) => (
-            <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3">
-              <dt className="text-fg-faint">{k} :</dt>
-              <dd className="text-fg">
-                <Scramble text={v.toUpperCase()} delay={i * 90} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-9 flex flex-wrap gap-2">
-          <button type="button" onClick={() => toggle(beat, queue)} disabled={!beat.previewUrl} className={cn(pill, "bg-fg text-ink hover:bg-white/85 disabled:opacity-40")}>
-            {playing ? <Pause className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} /> : <Play className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />}
-            {playing ? "[ Pause ]" : "[ Écouter ]"}
-          </button>
-          {price && priceLabel && (
-            <button
-              type="button"
-              onClick={() => (inCart ? open() : void add(beat, price))}
-              className={cn(pill, inCart ? "bg-accent-soft text-accent" : "bg-accent text-white hover:bg-accent/85")}
-            >
-              {inCart ? "[ Dans le panier ]" : `[ Ajouter · ${priceLabel} ]`}
-            </button>
-          )}
-          <Link href={`/web/prod/${beat.id}`} className={cn(pill, "border border-line-strong text-fg-muted hover:text-fg")}>
-            [ Fiche ]
+    <div ref={ref} className="h-[130svh] motion-reduce:h-auto motion-reduce:py-8">
+      <div className="sticky top-0 h-[calc(100svh-var(--player-h))] pb-4 pt-20 sm:pb-6 sm:pt-24 motion-reduce:static motion-reduce:h-[calc(100svh-6rem)] motion-reduce:pt-0">
+        <motion.div
+          style={reduce ? undefined : { scale, opacity, transformOrigin }}
+          className="flex h-full flex-col gap-5 will-change-transform landscape:grid landscape:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] landscape:items-center landscape:gap-12 lg:landscape:gap-16"
+        >
+          <Link href={`/web/prod/${beat.id}`} className="block min-h-0 flex-1 rounded-[28px] landscape:h-full" aria-label={`Fiche de ${beat.title}`}>
+            <BeatCover id={beat.id} title={beat.title} genres={beat.genres} bpm={beat.bpm} keyName={beat.key} url={beat.coverUrl} index={index} playing={playing} className="h-full w-full rounded-[28px] border border-white/10" />
           </Link>
-        </div>
+          <div className="shrink-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-faint">
+              {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            </p>
+            <dl className="mt-4 space-y-1.5 font-mono text-[12px] uppercase tracking-[0.12em] sm:mt-6 sm:space-y-2.5">
+              {rows.map(([k, v, optional], i) => (
+                <div key={k} className={cn("grid grid-cols-[7.5rem_1fr] gap-3", optional && "[@media(max-height:700px)]:hidden")}>
+                  <dt className="text-fg-faint">{k} :</dt>
+                  <dd className="text-fg">
+                    <Scramble text={v.toUpperCase()} delay={i * 90} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-5 flex flex-wrap gap-2 sm:mt-9">
+              <button type="button" onClick={() => toggle(beat, queue)} disabled={!beat.previewUrl} className={cn(pill, "bg-fg text-ink hover:bg-white/85 disabled:opacity-40")}>
+                {playing ? <Pause className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} /> : <Play className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />}
+                {playing ? "[ Pause ]" : "[ Écouter ]"}
+              </button>
+              {price && priceLabel && (
+                <button
+                  type="button"
+                  onClick={() => (inCart ? open() : void add(beat, price))}
+                  className={cn(pill, inCart ? "bg-accent-soft text-accent" : "bg-accent text-white hover:bg-accent/85")}
+                >
+                  {inCart ? "[ Dans le panier ]" : `[ Ajouter · ${priceLabel} ]`}
+                </button>
+              )}
+              <Link href={`/web/prod/${beat.id}`} className={cn(pill, "border border-line-strong text-fg-muted hover:text-fg")}>
+                [ Fiche ]
+              </Link>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

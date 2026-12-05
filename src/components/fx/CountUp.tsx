@@ -8,9 +8,11 @@ export function CountUp({ to, className, format = (n: number) => n.toLocaleStrin
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
   const reduce = useReducedMotion();
-  const [v, setV] = useState(reduce ? to : 0);
+  // Toujours 0 au premier rendu (comme sur le serveur) : la valeur finale arrive après l'hydratation.
+  const [v, setV] = useState(0);
   useEffect(() => {
-    if (!inView || reduce) return;
+    if (reduce) return setV(to);
+    if (!inView) return;
     const c = animate(0, to, { duration: 2, ease: [0.22, 1, 0.36, 1], onUpdate: (x) => setV(Math.round(x)) });
     return () => c.stop();
   }, [inView, reduce, to]);
