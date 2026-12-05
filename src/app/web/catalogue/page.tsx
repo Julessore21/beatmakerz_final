@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { fetchCatalogForPage } from "@/lib/catalog";
+import { catalogueGraph } from "@/lib/jsonld";
+import { JsonLd } from "@/components/JsonLd";
 import { Catalogue } from "./Catalogue";
 
 /**
@@ -10,8 +12,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   await searchParams;
   const beats = await fetchCatalogForPage();
   return (
-    <Suspense>
-      <Catalogue initialBeats={beats} />
-    </Suspense>
+    <>
+      {beats && beats.length > 0 && <JsonLd data={catalogueGraph(beats)} />}
+      <Suspense>
+        <Catalogue initialBeats={beats} />
+      </Suspense>
+    </>
   );
 }

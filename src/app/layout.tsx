@@ -6,9 +6,11 @@ import { AudioPlayerProvider } from "@/context/AudioPlayerContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { Footer } from "@/components/Footer";
+import { JsonLd } from "@/components/JsonLd";
 import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/shop/CartDrawer";
 import { PlayerBar } from "@/components/shop/PlayerBar";
+import { siteGraph } from "@/lib/jsonld";
 import { PAGES, SHARE_IMAGE, siteVerification } from "@/lib/seo";
 import { absoluteUrl, SITE, SITE_URL } from "@/lib/site";
 
@@ -40,20 +42,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#09090B", colorScheme: "dark" };
 
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: SITE.name,
-  url: absoluteUrl("/"),
-  logo: absoluteUrl("/icon.svg"),
-  sameAs: Object.values(SITE.socials),
-};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }} />
+        <JsonLd data={siteGraph()} />
         <AuthProvider>
           <CartProvider>
             <AudioPlayerProvider>

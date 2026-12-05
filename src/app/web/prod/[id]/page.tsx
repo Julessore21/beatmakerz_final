@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { fetchBeat, fetchCatalogForPage, type Beat } from "@/lib/catalog";
 import { beatSeo, pageMetadata, PAGES } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { productGraph } from "@/lib/jsonld";
 import { BeatView } from "./BeatView";
 
 /** Lue côté serveur pour l'aperçu du lien (TikTok, Instagram, messages) ; la page se recharge seule si l'API dort. */
@@ -26,5 +28,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [beat, beats] = await Promise.all([load(id), fetchCatalogForPage()]);
-  return <BeatView id={id} initial={beat} initialBeats={beats} />;
+  return (
+    <>
+      {beat && <JsonLd data={productGraph(beat)} />}
+      <BeatView id={id} initial={beat} initialBeats={beats} />
+    </>
+  );
 }
