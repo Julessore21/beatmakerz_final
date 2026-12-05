@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { Loader2, Lock, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { FormError } from "@/components/ui/LineField";
+import { pill } from "@/components/ui/Pill";
 import { Cover } from "./Cover";
 import { WaiverCheck } from "./WaiverCheck";
 
@@ -57,60 +58,69 @@ export function CartDrawer() {
         className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-line bg-ink-850 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex h-16 items-center justify-between border-b border-line px-5">
-          <p className="text-[15px] font-semibold">Panier {lines.length > 0 && <span className="meta ml-1">{lines.length}</span>}</p>
-          <button type="button" onClick={close} className="grid h-9 w-9 place-items-center rounded-full text-fg-muted hover:bg-white/[0.06] hover:text-fg" aria-label="Fermer le panier">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg">
+            [ Panier{lines.length > 0 && <span className="text-fg-muted"> · {String(lines.length).padStart(2, "0")}</span>} ]
+          </p>
+          <button type="button" onClick={close} className="grid h-10 w-10 place-items-center rounded-full text-fg-muted hover:bg-white/[0.06] hover:text-fg" aria-label="Fermer le panier">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {lines.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
+          <div className="flex flex-1 flex-col justify-center px-6">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-white/[0.05]">
               <ShoppingBag className="h-6 w-6 text-fg-muted" />
             </span>
-            <div>
-              <p className="font-medium">Ton panier est vide</p>
-              <p className="mt-1 text-[14px] text-fg-muted">Écoute le catalogue et ajoute les prods qui te parlent.</p>
-            </div>
-            <ButtonLink href="/web/catalogue" variant="secondary" onClick={close}>
-              Voir le catalogue
-            </ButtonLink>
+            <p className="mt-8 text-[40px] font-medium leading-[0.95] tracking-[-0.045em]">Ton panier est vide.</p>
+            <p className="mt-4 text-[15px] leading-relaxed text-fg-muted">Écoute le catalogue et ajoute les prods qui te parlent.</p>
+            <Link href="/web/catalogue" onClick={close} className={pill("solid", "mt-8 self-start")}>
+              [ Voir le catalogue ]
+            </Link>
           </div>
         ) : (
           <>
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
-              {lines.map((l) => (
-                <li key={l.beatId} className="flex items-center gap-3 py-4">
-                  <Cover id={l.beatId} url={l.coverUrl} title={l.title} genres={l.genres} className="h-14 w-14 shrink-0 rounded-md" />
+              {lines.map((l, i) => (
+                <li key={l.beatId} className="flex items-center gap-4 py-5">
+                  <Cover id={l.beatId} url={l.coverUrl} title={l.title} genres={l.genres} className="h-16 w-16 shrink-0 rounded-[14px] border border-white/10" />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/web/prod/${l.beatId}`} onClick={close} className="block truncate font-medium hover:underline">
+                    <p className="font-mono text-[10px] tracking-[0.14em] text-fg-faint">{String(i + 1).padStart(2, "0")}</p>
+                    <Link href={`/web/prod/${l.beatId}`} onClick={close} className="block truncate text-[18px] font-medium tracking-[-0.02em] hover:underline hover:decoration-1 hover:underline-offset-4">
                       {l.title}
                     </Link>
-                    <p className="meta mt-0.5">Licence {l.licenseCode}</p>
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-muted">Licence {l.licenseCode}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-mono text-[14px] tabular-nums">{formatPrice(l.priceCents, l.currency)}</p>
-                    <button type="button" onClick={() => void remove(l.beatId)} className="mt-0.5 text-[12px] text-fg-faint hover:text-fg">
-                      Retirer
+                    <p className="text-[16px] font-medium tabular-nums">{formatPrice(l.priceCents, l.currency)}</p>
+                    <button
+                      type="button"
+                      onClick={() => void remove(l.beatId)}
+                      className="mt-1 inline-flex min-h-[32px] items-center font-mono text-[10px] uppercase tracking-[0.14em] text-fg-muted hover:text-fg"
+                      aria-label={`Retirer ${l.title} du panier`}
+                    >
+                      [ Retirer ]
                     </button>
                   </div>
                 </li>
               ))}
             </ul>
-            <div className="space-y-4 border-t border-line p-5">
-              <div className="flex items-baseline justify-between">
-                <span className="text-fg-muted">Total</span>
-                <span className="text-[22px] font-semibold tracking-[-0.02em] tabular-nums">{formatPrice(totalCents, currency)}</span>
+            <div className="space-y-5 border-t border-line bg-ink-800 p-5 sm:p-6">
+              <div className="flex items-end justify-between gap-4">
+                <span className="eyebrow pb-1.5">Total TTC</span>
+                <span className="text-[40px] font-medium leading-none tracking-[-0.045em] tabular-nums">{formatPrice(totalCents, currency)}</span>
               </div>
-              {(message ?? error) && <p className="rounded-lg bg-white/[0.04] px-3 py-2 text-[13px] text-fg-muted">{message ?? error}</p>}
+              {(message ?? error) && <FormError>{message ?? error}</FormError>}
               <WaiverCheck checked={waiver} onChange={setWaiver} />
-              <Button size="lg" className="w-full" onClick={() => void pay()} disabled={paying || !waiver}>
-                {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
-                Payer
-              </Button>
-              <p className="text-center text-[12px] leading-relaxed text-fg-faint">
-                Paiement sécurisé par Stripe. Tes fichiers sont à télécharger dans ton compte dès le paiement reçu.
-              </p>
+              <button type="button" className={pill("solid", "w-full", "lg")} onClick={() => void pay()} disabled={paying || !waiver}>
+                {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}[ Payer ]
+              </button>
+              <p className="text-center text-[12px] leading-relaxed text-fg-faint">Tes fichiers sont à télécharger dans ton compte dès le paiement reçu.</p>
+              <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-muted">Paiement sécurisé par Stripe</p>
+                <Link href="/web/panier" onClick={close} className="font-mono text-[10px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
+                  [ Voir le panier ]
+                </Link>
+              </div>
             </div>
           </>
         )}
