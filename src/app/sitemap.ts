@@ -1,28 +1,31 @@
 import type { MetadataRoute } from "next";
+import { fetchCatalogForPage } from "@/lib/catalog";
+import { PAGES } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/site";
 
-const site = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.NODE_ENV === "production" ? "https://beatmakerz.fr" : "http://localhost:3000")
-).replace(/\/$/, "");
+/** Refait au plus toutes les heures : une prod publiée y entre seule. */
+export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = [
-    "/",
-    "/web/catalogue",
-    "/web/prodsurmesure",
-    "/web/contact",
-    "/web/faq",
-    "/web/cgv",
-    "/web/cgu",
-    "/web/mentions",
-    "/web/politique",
-    "/web/retractation",
-  ];
-  const now = new Date();
-  return pages.map((path) => ({
-    url: `${site}${path}`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: path === "/" ? 1 : 0.7,
-  }));
+const day = (iso: string) => iso.slice(0, 10);
+const latest = (dates: (string | null | undefined)[]) => dates.filter((d): d is string => Boolean(d)).sort().at(-1);
+
+/**
+ * Le sitemap honnête : seulement les pages indexables (pas de panier, compte ni paiement), chacune avec
+ * la date de sa dernière vraie modification ; chaque prod publiée avec sa date de mise à jour dans l'API.
+ * L'accueil et le catalogue prennent la date la plus récente entre leur contenu et leurs prods.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const beats = (await fetchCatalogForPage()) ?? [];
+  const newestBeat = latest(beats.map((b) => b.updatedAt ?? b.createdAt));
+  const pages = Object.values(PAGES)
+    .filter((p) => p.index)
+    .map((p) => {
+      const withBeats = p.path === "/" || p.path === "/web/catalogue";
+      return { url: absoluteUrl(p.path), lastModified: day((withBeats && latest([p.updated, newestBeat])) || p.updated) };
+    });
+  const prods = beats.map((b) => {
+    const updated = b.updatedAt ?? b.createdAt;
+    return { url: absoluteUrl(`/web/prod/${b.id}`), ...(updated ? { lastModified: updated } : {}) };
+  });
+  return [...pages, ...prods];
 }
