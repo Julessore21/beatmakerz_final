@@ -22,10 +22,11 @@ import { BeatCover } from "@/components/shop/BeatCover";
 import { EqBars, PlayToggle } from "@/components/shop/PlayToggle";
 import { TrackList } from "@/components/shop/TrackList";
 
-export function BeatView({ id, initial }: { id: string; initial: Beat | null }) {
+export function BeatView({ id, initial, initialBeats = null }: { id: string; initial: Beat | null; initialBeats?: Beat[] | null }) {
   const [beat, setBeat] = useState<Beat | null | undefined>(initial ?? undefined);
   const [failed, setFailed] = useState(false);
-  const { beats } = useCatalog();
+  // Le catalogue lu par le serveur : « Dans le même style » est dans le HTML (liens entre les fiches).
+  const { beats } = useCatalog(initialBeats);
 
   // L'API dormait pendant le rendu serveur : on relit la prod depuis le navigateur.
   useEffect(() => {

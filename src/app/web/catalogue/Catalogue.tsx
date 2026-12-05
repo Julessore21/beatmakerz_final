@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { Search, X } from "lucide-react";
-import { BPM_RANGES, filterBeats, genresOf, type BpmRange, type Sort } from "@/lib/catalog";
+import { BPM_RANGES, filterBeats, genresOf, type Beat, type BpmRange, type Sort } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { useCatalog } from "@/lib/useCatalog";
 import { useOffers } from "@/lib/useOffers";
@@ -22,8 +22,8 @@ const SORTS: { id: Sort; label: string }[] = [
 ];
 const two = (n: number) => String(n).padStart(2, "0");
 
-export function Catalogue() {
-  const { beats, error, retry } = useCatalog();
+export function Catalogue({ initialBeats = null }: { initialBeats?: Beat[] | null }) {
+  const { beats, error, retry } = useCatalog(initialBeats);
   const { basic } = useOffers();
   const params = useSearchParams();
   const router = useRouter();

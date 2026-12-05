@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fetchBeat, type Beat } from "@/lib/catalog";
+import { fetchBeat, fetchCatalogForPage, type Beat } from "@/lib/catalog";
 import { beatSeo, pageMetadata, PAGES } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { BeatView } from "./BeatView";
@@ -25,6 +25,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const beat = await load(id);
-  return <BeatView id={id} initial={beat} />;
+  const [beat, beats] = await Promise.all([load(id), fetchCatalogForPage()]);
+  return <BeatView id={id} initial={beat} initialBeats={beats} />;
 }

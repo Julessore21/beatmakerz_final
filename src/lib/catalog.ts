@@ -93,27 +93,39 @@ async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function fetchBeats(params: { limit?: number; cursor?: string; genre?: string; query?: string } = {}): Promise<{ items: Beat[]; cursor: string | null }> {
+export async function fetchBeats(params: { limit?: number; cursor?: string; genre?: string; query?: string } = {}, init?: RequestInit): Promise<{ items: Beat[]; cursor: string | null }> {
   const q = new URLSearchParams();
   if (params.limit) q.set("limit", String(params.limit));
   if (params.cursor) q.set("cursor", params.cursor);
   if (params.genre) q.set("genre", params.genre);
   if (params.query) q.set("query", params.query);
-  const data = await getJson<{ items?: ApiBeat[]; cursor?: string | null }>(`/beats?${q.toString()}`);
+  const data = await getJson<{ items?: ApiBeat[]; cursor?: string | null }>(`/beats?${q.toString()}`, init);
   return { items: (data.items ?? []).map((b) => normalizeBeat(b)).filter((b): b is Beat => b !== null), cursor: data.cursor ?? null };
 }
 
 /** Tout le catalogue publié, page après page (50 par page, 40 pages au plus). */
-export async function fetchAllBeats(): Promise<Beat[]> {
+export async function fetchAllBeats(init?: RequestInit): Promise<Beat[]> {
   const all: Beat[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < 40; page++) {
-    const res = await fetchBeats({ limit: 50, cursor });
+    const res = await fetchBeats({ limit: 50, cursor }, init);
     for (const b of res.items) if (!all.some((x) => x.id === b.id)) all.push(b);
     if (!res.cursor) break;
     cursor = res.cursor;
   }
   return all;
+}
+
+/**
+ * Le catalogue lu par le serveur pour l'envoyer dans le HTML (accueil, catalogue, sitemap, llms.txt) :
+ * gardé 5 minutes, abandonné après 5 secondes si l'API dort (la page le recharge alors dans le navigateur).
+ */
+export async function fetchCatalogForPage(): Promise<Beat[] | null> {
+  try {
+    return await fetchAllBeats({ next: { revalidate: 300 }, signal: AbortSignal.timeout(5000) });
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchBeat(id: string, init?: RequestInit): Promise<Beat | null> {
