@@ -8,24 +8,26 @@ let cache: Promise<Beat[]> | null = null;
 
 /**
  * initial : la liste envoyée avec la page par le serveur. Elle s'affiche dès le premier rendu (les titres sont
- * dans le HTML) et amorce le cache du navigateur : rien n'est rechargé pour rien.
+ * dans le HTML), puis le navigateur relit le catalogue une fois par visite, comme avant : une prod publiée
+ * depuis le dernier rendu du serveur apparaît, et une API qui ne répond pas n'efface jamais la liste déjà là.
  */
 export function useCatalog(initial?: Beat[] | null) {
-  const [beats, setBeats] = useState<Beat[] | null>(() => {
-    if (initial && !cache && typeof window !== "undefined") cache = Promise.resolve(initial);
-    return initial ?? null;
-  });
+  const [beats, setBeats] = useState<Beat[] | null>(initial ?? null);
   const [error, setError] = useState<string | null>(null);
+  const hasInitial = Boolean(initial);
 
-  const load = useCallback((fresh = false) => {
-    if (fresh || !cache) cache = fetchAllBeats();
-    setError(null);
-    const p = cache;
-    p.then((list) => cache === p && setBeats(list)).catch(() => {
-      if (cache === p) cache = null;
-      setError("Le catalogue ne répond pas pour le moment.");
-    });
-  }, []);
+  const load = useCallback(
+    (fresh = false) => {
+      if (fresh || !cache) cache = fetchAllBeats();
+      setError(null);
+      const p = cache;
+      p.then((list) => cache === p && setBeats(list)).catch(() => {
+        if (cache === p) cache = null;
+        if (!hasInitial) setError("Le catalogue ne répond pas pour le moment.");
+      });
+    },
+    [hasInitial],
+  );
 
   useEffect(() => load(), [load]);
 
