@@ -4,8 +4,8 @@ import { formatPrice } from "@/lib/format";
 import { PAGES } from "@/lib/seo";
 import { absoluteUrl, SITE } from "@/lib/site";
 
-/** Refait au plus toutes les 5 minutes : prix et catalogue viennent de l'API, comme sur le site. */
-export const revalidate = 300;
+/** Rendu à chaque lecture, comme le sitemap : prix et catalogue viennent de l'API (gardés 5 minutes), jamais figés à la construction. */
+export const dynamic = "force-dynamic";
 
 /** Gardé 5 minutes, abandonné après 5 secondes si l'API dort (un signal neuf par appel). */
 const fresh = () => ({ next: { revalidate: 300 }, signal: AbortSignal.timeout(5000) });

@@ -3,8 +3,11 @@ import { fetchCatalogForPage } from "@/lib/catalog";
 import { PAGES } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 
-/** Refait au plus toutes les heures : une prod publiée y entre seule. */
-export const revalidate = 3600;
+/**
+ * Rendu à chaque lecture (les robots le lisent rarement) : sur Cloudflare (OpenNext sans cache incrémental),
+ * une version figée à la construction oublierait les prods publiées ensuite. Le catalogue lu reste gardé 5 minutes.
+ */
+export const dynamic = "force-dynamic";
 
 const day = (iso: string) => iso.slice(0, 10);
 const latest = (dates: (string | null | undefined)[]) => dates.filter((d): d is string => Boolean(d)).sort().at(-1);
