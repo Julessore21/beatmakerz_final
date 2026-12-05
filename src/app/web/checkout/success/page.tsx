@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { ButtonLink } from "@/components/ui/Button";
+import { pill } from "@/components/ui/Pill";
+import { StatusPage } from "@/components/ui/StatusPage";
 
 export default function SuccessPage() {
   const { refresh } = useCart();
@@ -13,18 +15,38 @@ export default function SuccessPage() {
     return () => clearTimeout(t);
   }, [refresh]);
   return (
-    <div className="container-site flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <CheckCircle2 className="h-12 w-12 text-accent" />
-      <h1 className="mt-6 text-[32px] font-semibold tracking-[-0.02em] sm:text-[40px]">Merci, c’est payé.</h1>
-      <p className="mt-3 max-w-md text-fg-muted">Tes prods sont dans ton compte, prêtes à télécharger. Si elles n’apparaissent pas tout de suite, recharge la page dans quelques secondes.</p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/web/account" size="lg">
-          Télécharger mes prods
-        </ButtonLink>
-        <ButtonLink href="/web/catalogue" size="lg" variant="secondary">
-          Continuer mes achats
-        </ButtonLink>
-      </div>
-    </div>
+    <StatusPage
+      tag="Paiement reçu"
+      lines={["Merci,", "c’est payé."]}
+      text={
+        <p>
+          Tes prods sont dans ton compte, prêtes à télécharger.{" "}
+          <span className="text-fg-faint">Si elles n’apparaissent pas tout de suite, recharge la page dans quelques secondes.</span>
+        </p>
+      }
+      aside={
+        <ol className="space-y-3 font-mono text-[11px] uppercase tracking-[0.14em]" aria-label="La suite">
+          <li className="flex items-center gap-3 text-fg-muted">
+            <Check className="h-3.5 w-3.5 text-accent" strokeWidth={2.5} aria-hidden="true" />
+            01 — Paiement reçu
+          </li>
+          <li className="flex items-center gap-3 text-fg">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
+            02 — Tes fichiers t’attendent
+          </li>
+          <li className="flex items-center gap-3 text-fg-faint">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-line-strong" />
+            03 — Tu poses ta voix
+          </li>
+        </ol>
+      }
+    >
+      <Link href="/web/account" className={pill("solid", undefined, "lg")}>
+        [ Télécharger mes prods ]
+      </Link>
+      <Link href="/web/catalogue" className={pill("line", undefined, "lg")}>
+        [ Continuer mes achats ]
+      </Link>
+    </StatusPage>
   );
 }
