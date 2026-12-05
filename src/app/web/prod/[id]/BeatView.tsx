@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, Link2, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowLeft, Check, Link2 } from "lucide-react";
 import { useAudio } from "@/context/AudioPlayerContext";
 import { useCart } from "@/context/CartContext";
 import { cheapest, fetchBeat, FORMAT_LABEL, type Beat, type BeatPrice } from "@/lib/catalog";
@@ -10,9 +11,14 @@ import { formatPrice, formatTime } from "@/lib/format";
 import { useCatalog } from "@/lib/useCatalog";
 import { useOffers } from "@/lib/useOffers";
 import { cn } from "@/lib/cn";
-import { ButtonLink } from "@/components/ui/Button";
+import { FadeUp, RevealLines } from "@/components/fx/Reveal";
+import { Scramble, Tag } from "@/components/fx/Scramble";
+import { DashList } from "@/components/ui/DashList";
+import { pill } from "@/components/ui/Pill";
+import { SectionBar } from "@/components/ui/SectionBar";
+import { StatusPage } from "@/components/ui/StatusPage";
 import { AddToCart } from "@/components/shop/AddToCart";
-import { Cover } from "@/components/shop/Cover";
+import { BeatCover } from "@/components/shop/BeatCover";
 import { EqBars, PlayToggle } from "@/components/shop/PlayToggle";
 import { TrackList } from "@/components/shop/TrackList";
 
@@ -37,108 +43,141 @@ export function BeatView({ id, initial }: { id: string; initial: Beat | null }) 
   }, [beat, beats]);
 
   if (beat === undefined)
-    return (
-      <div className="container-site grid min-h-[50vh] place-items-center">
-        {failed ? (
-          <p className="text-fg-muted">
-            La prod ne se charge pas pour le moment.{" "}
-            <button type="button" className="underline underline-offset-4" onClick={() => location.reload()}>
-              Réessayer
-            </button>
-          </p>
-        ) : (
-          <Loader2 className="h-6 w-6 animate-spin text-fg-faint" />
-        )}
+    return failed ? (
+      <StatusPage tag="Connexion" lines={["La prod ne", "se charge pas."]} text="Le serveur se réveille parfois en quelques secondes au premier passage de la journée.">
+        <button type="button" className={pill("solid")} onClick={() => location.reload()}>
+          [ Réessayer ]
+        </button>
+        <Link href="/web/catalogue" className={pill("line")}>
+          [ Le catalogue ]
+        </Link>
+      </StatusPage>
+    ) : (
+      <div className="container-site pt-8 sm:pt-14" aria-busy="true" aria-label="Chargement de la prod">
+        <div className="skeleton h-4 w-32" />
+        <div className="skeleton mt-10 h-[clamp(56px,10vw,152px)] w-3/4 rounded-[20px]" />
+        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16">
+          <div className="skeleton aspect-[4/5] w-full rounded-[28px]" />
+          <div className="hidden space-y-3 lg:block">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="skeleton h-4 w-2/3" />
+            ))}
+          </div>
+        </div>
       </div>
     );
 
   if (beat === null)
     return (
-      <div className="container-site flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
-        <p className="text-[22px] font-semibold">Cette prod n’est plus en vente.</p>
-        <p className="text-fg-muted">Elle a peut-être été achetée en exclusivité. Le catalogue en a plein d’autres.</p>
-        <ButtonLink href="/web/catalogue">Voir le catalogue</ButtonLink>
-      </div>
+      <StatusPage tag="Prod introuvable" lines={["Plus", "en vente."]} text={<p>Cette prod n’est plus en vente. <span className="text-fg-faint">Elle a peut-être été achetée en exclusivité. Le catalogue en a plein d’autres.</span></p>}>
+        <Link href="/web/catalogue" className={pill("solid")}>
+          [ Voir le catalogue ]
+        </Link>
+      </StatusPage>
     );
 
+  const queue = similar.length ? [beat, ...similar] : [beat];
+  const rows: [string, string][] = [
+    ["Prod", beat.title],
+    ["Tempo", beat.bpm ? `${beat.bpm} BPM` : "—"],
+    ["Tonalité", beat.key ?? "—"],
+    ["Genre", beat.genres.slice(0, 2).join(", ") || "—"],
+    ["Extrait", beat.previewSeconds ? formatTime(beat.previewSeconds) : "—"],
+    ["Fichiers", beat.formats.filter((f) => f !== "stems").map((f) => FORMAT_LABEL[f] ?? f).join(" + ") || "—"],
+  ];
+
   return (
-    <div className="container-site pt-8 sm:pt-12">
-      <Link href="/web/catalogue" className="inline-flex items-center gap-1.5 text-[14px] text-fg-muted hover:text-fg">
-        <ArrowLeft className="h-4 w-4" />
-        Catalogue
-      </Link>
+    <>
+      <div className="container-site pt-6 sm:pt-12">
+        <div className="flex items-center justify-between gap-6 border-b border-line pb-4">
+          <Link href="/web/catalogue" className="group inline-flex min-h-[44px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted transition-colors hover:text-fg">
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />[ Catalogue ]
+          </Link>
+          <span className="eyebrow truncate">{[beat.genres[0], beat.bpm ? `${beat.bpm} BPM` : null, beat.key].filter(Boolean).join(" · ")}</span>
+        </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-14">
-        <Artwork beat={beat} queue={similar.length ? [beat, ...similar] : [beat]} />
-        <div>
-          {beat.genres.length > 0 && <p className="eyebrow">{beat.genres.join(" · ")}</p>}
-          <h1 className="mt-3 text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">{beat.title}</h1>
-          <p className="mt-2 text-fg-muted">Prod. {beat.artist}</p>
+        <RevealLines lines={[beat.title]} className="mt-8 text-[clamp(56px,10.5vw,152px)] font-medium leading-[0.88] tracking-[-0.055em] [overflow-wrap:anywhere] sm:mt-12" />
+        <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">Prod. {beat.artist}</p>
 
-          <dl className="mt-8 grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-ink-850">
-            <Stat label="Tempo" value={beat.bpm ? `${beat.bpm} BPM` : "—"} />
-            <Stat label="Tonalité" value={beat.key ?? "—"} />
-            <Stat label="Extrait" value={beat.previewSeconds ? formatTime(beat.previewSeconds) : "—"} />
-          </dl>
-
-          {beat.moods.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {beat.moods.map((m) => (
-                <span key={m} className="rounded-full border border-line px-3 py-1 text-[13px] text-fg-muted">
-                  {m}
-                </span>
+        <div className="mt-10 grid gap-12 sm:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16">
+          <Artwork beat={beat} queue={queue} />
+          <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+            <dl className="space-y-2.5 font-mono text-[12px] uppercase tracking-[0.12em]">
+              {rows.map(([k, v], i) => (
+                <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3">
+                  <dt className="text-fg-faint">{k} :</dt>
+                  <dd className="min-w-0 text-fg [overflow-wrap:anywhere]">
+                    <Scramble text={v.toUpperCase()} delay={i * 90} />
+                  </dd>
+                </div>
               ))}
-            </div>
-          )}
-
-          <LicenseBox beat={beat} />
+            </dl>
+            {beat.moods.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label="Ambiances">
+                {beat.moods.map((m) => (
+                  <li key={m} className="rounded-full border border-line px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <LicenseBox beat={beat} />
+          </div>
         </div>
       </div>
 
       {similar.length > 0 && (
-        <section className="pt-20">
-          <h2 className="mb-6 text-[24px] font-semibold tracking-[-0.02em]">Dans le même style</h2>
+        <section className="container-site pt-28 sm:pt-40">
+          <SectionBar className="mb-10" tag="Écouter aussi" link={{ href: beat.genres[0] ? `/web/catalogue?genre=${encodeURIComponent(beat.genres[0])}` : "/web/catalogue", label: "Tout le style" }} />
+          <RevealLines as="h2" lines={["Dans le", "même style."]} className="mb-10 text-[clamp(36px,4.4vw,56px)] font-medium leading-[0.98] tracking-[-0.04em]" />
           <TrackList beats={similar} numbered={false} />
         </section>
       )}
-    </div>
+    </>
   );
 }
 
+/** La pochette en grand (elle se pose en montant à l'écran), et l'écoute juste dessous. */
 function Artwork({ beat, queue }: { beat: Beat; queue: Beat[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
   const { track, isPlaying, currentTime, duration, seek } = useAudio();
   const current = track?.id === beat.id;
+  const playing = current && isPlaying;
   const pct = current && duration > 0 ? (currentTime / duration) * 100 : 0;
   return (
-    <div>
-      <Cover id={beat.id} url={beat.coverUrl} title={beat.title} genres={beat.genres} bpm={beat.bpm} keyName={beat.key} className="w-full rounded-[20px] border border-line" />
-      <div className="mt-4 flex items-center gap-3">
+    <div ref={ref} className="min-w-0">
+      <motion.div style={reduce ? undefined : { scale }}>
+        <BeatCover id={beat.id} title={beat.title} genres={beat.genres} bpm={beat.bpm} keyName={beat.key} url={beat.coverUrl} playing={playing} className="aspect-[4/5] w-full rounded-[28px] border border-white/10" />
+      </motion.div>
+      <div className="mt-5 flex items-center gap-4 rounded-full border border-line bg-ink-850 py-2 pl-2 pr-5">
         <PlayToggle beat={beat} queue={queue} size="lg" />
-        {current && isPlaying && <EqBars className="h-4" />}
-        <span className="meta w-9 text-right">{formatTime(current ? currentTime : 0)}</span>
-        <input
-          type="range"
-          className="range flex-1"
-          min={0}
-          max={current ? duration || 0 : 0}
-          step={0.1}
-          value={current ? currentTime : 0}
-          disabled={!current}
-          onChange={(e) => seek(Number(e.target.value))}
-          style={{ ["--fill" as string]: `${pct}%` }}
-          aria-label="Position dans l’extrait"
-        />
-        <span className="meta w-9">{formatTime(current ? duration : beat.previewSeconds ?? 0)}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-fg-faint">
+            <span className="flex items-center gap-2">
+              {playing && <EqBars className="h-3" />}
+              {!beat.previewUrl ? "Pas d’extrait" : playing ? "En écoute" : "Extrait"}
+            </span>
+            <span className="tabular-nums">
+              {formatTime(current ? currentTime : 0)} / {formatTime(current ? duration : beat.previewSeconds ?? 0)}
+            </span>
+          </div>
+          <input
+            type="range"
+            className="range mt-2.5 w-full"
+            min={0}
+            max={current ? duration || 0 : 0}
+            step={0.1}
+            value={current ? currentTime : 0}
+            disabled={!current}
+            onChange={(e) => seek(Number(e.target.value))}
+            style={{ ["--fill" as string]: `${pct}%` }}
+            aria-label="Position dans l’extrait"
+          />
+        </div>
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-4 py-4 sm:px-5">
-      <dt className="eyebrow text-[11px]">{label}</dt>
-      <dd className="mt-1.5 font-mono text-[15px] tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -167,73 +206,79 @@ function LicenseBox({ beat }: { beat: Beat }) {
   };
 
   return (
-    <div className="mt-8 rounded-card border border-line-strong bg-ink-800 p-6 sm:p-7">
+    <FadeUp className="mt-10 rounded-[28px] border border-line-strong bg-ink-800 p-6 sm:p-8">
       {beat.prices.length > 1 && (
-        <div className="mb-6 grid gap-2" role="radiogroup" aria-label="Licence">
-          {beat.prices.map((p) => (
-            <button
-              key={p.licenseTypeId}
-              type="button"
-              role="radio"
-              aria-checked={chosen?.licenseTypeId === p.licenseTypeId}
-              onClick={() => setChosen(p)}
-              className={cn(
-                "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors",
-                chosen?.licenseTypeId === p.licenseTypeId ? "border-accent bg-accent-soft" : "border-line hover:border-line-strong",
-              )}
-            >
-              <span className="font-medium">Licence {p.code}</span>
-              <span className="font-mono tabular-nums">{formatPrice(p.priceCents, p.currency)}</span>
-            </button>
-          ))}
+        <div className="mb-8 grid gap-2" role="radiogroup" aria-label="Licence">
+          {beat.prices.map((p) => {
+            const on = chosen?.licenseTypeId === p.licenseTypeId;
+            return (
+              <button
+                key={p.licenseTypeId}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setChosen(p)}
+                className={cn("flex min-h-[48px] items-center justify-between rounded-full border px-5 text-left font-mono text-[11px] uppercase tracking-[0.14em] transition-colors", on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:border-line-strong hover:text-fg")}
+              >
+                <span>Licence {p.code}</span>
+                <span className="tabular-nums">{formatPrice(p.priceCents, p.currency)}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
       {chosen ? (
         <>
-          <div className="flex items-baseline justify-between gap-4">
-            <p className="font-medium">Licence {chosen.code}</p>
-            <p className="text-[30px] font-semibold tracking-[-0.02em] tabular-nums">{formatPrice(chosen.priceCents, chosen.currency)}</p>
-          </div>
-          <ul className="mt-5 space-y-2.5 text-[14px] text-fg-muted">
-            {files.length > 0 && <Point>Fichiers : {files.map((f) => FORMAT_LABEL[f] ?? f).join(" + ")}</Point>}
-            <Point>Usage commercial : streaming, clips, scène</Point>
-            <Point>Non exclusive, revente de la prod interdite</Point>
-            <Point>Téléchargement dans ton compte dès le paiement</Point>
-          </ul>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <AddToCart beat={beat} price={chosen} size="lg" className="w-full sm:w-auto sm:flex-1" />
-            <button type="button" onClick={() => void share()} className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong px-5 text-[15px] hover:bg-white/[0.06]">
-              {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
-              {copied ? "Lien copié" : "Partager"}
+          <Tag className="eyebrow" scramble={false}>
+            {`Licence ${chosen.code}`}
+          </Tag>
+          <p className="mt-6 text-[52px] font-medium leading-none tracking-[-0.045em] tabular-nums sm:text-[64px]">{formatPrice(chosen.priceCents, chosen.currency)}</p>
+          <p className="mt-3 text-[15px] text-fg-muted">Pour poser sur cette prod et la sortir.</p>
+          <DashList
+            className="mt-7 border-t border-line pt-6"
+            items={[
+              ...(files.length > 0 ? [`Fichiers : ${files.map((f) => FORMAT_LABEL[f] ?? f).join(" + ")}`] : []),
+              "Usage commercial : streaming, clips, scène",
+              "Non exclusive, revente de la prod interdite",
+              "Téléchargement dans ton compte dès le paiement",
+            ]}
+          />
+          <div className="mt-8 flex gap-2">
+            <AddToCart beat={beat} price={chosen} size="lg" look="pill" className="min-w-0 flex-1" />
+            <button
+              type="button"
+              onClick={() => void share()}
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-line-strong text-fg transition-colors hover:bg-white/[0.06]"
+              aria-label={copied ? "Lien copié" : "Partager la prod"}
+              title={copied ? "Lien copié" : "Partager"}
+            >
+              {copied ? <Check className="h-5 w-5 text-accent" /> : <Link2 className="h-5 w-5" />}
             </button>
           </div>
+          <p aria-live="polite" className="sr-only">
+            {copied ? "Lien copié" : ""}
+          </p>
         </>
       ) : (
         <div>
-          <p className="font-medium">Pas encore en vente</p>
-          <p className="mt-1 text-[14px] text-fg-muted">Les fichiers de cette prod arrivent. En attendant, tu peux demander une prod sur mesure.</p>
-          <ButtonLink href="/web/prodsurmesure" variant="secondary" className="mt-5">
-            Prod sur mesure
-          </ButtonLink>
+          <Tag className="eyebrow" scramble={false}>
+            Bientôt
+          </Tag>
+          <p className="mt-6 text-[28px] font-medium tracking-[-0.03em]">Pas encore en vente</p>
+          <p className="mt-2 text-[15px] text-fg-muted">Les fichiers de cette prod arrivent. En attendant, tu peux demander une prod sur mesure.</p>
+          <Link href="/web/prodsurmesure" className={pill("line", "mt-6")}>
+            [ Prod sur mesure ]
+          </Link>
         </div>
       )}
-      <p className="mt-6 border-t border-line pt-5 text-[13px] text-fg-faint">
+      <p className="mt-7 border-t border-line pt-5 text-[14px] text-fg-muted">
         Tu veux cette prod en exclusivité ?{" "}
-        <Link href="/web/contact" className="text-fg-muted underline underline-offset-4 hover:text-fg">
+        <Link href="/web/contact" className="text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent">
           Écris-nous
         </Link>
         .
       </p>
-    </div>
-  );
-}
-
-function Point({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.5} />
-      <span>{children}</span>
-    </li>
+    </FadeUp>
   );
 }

@@ -93,6 +93,18 @@
     @apply h-auto min-h-[120px] py-3 leading-relaxed;
   }
 
+  /* Champ « fiche » : la saisie en grand, sur une ligne qui s'allume au focus (formulaires du site). */
+  .field-line {
+    @apply mt-2 block w-full rounded-none border-0 border-b border-line-strong bg-transparent px-0 pb-3 pt-1 text-[20px] tracking-[-0.01em] text-fg
+      transition-[border-color,box-shadow] placeholder:text-fg-faint focus:border-accent focus:shadow-[0_1px_0_0_#7c5cff] focus:outline-none sm:text-[22px];
+  }
+  .field-line:focus-visible {
+    outline: none;
+  }
+  textarea.field-line {
+    @apply min-h-[132px] resize-y leading-[1.4];
+  }
+
   .skeleton {
     background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.04) 100%);
     background-size: 200% 100%;

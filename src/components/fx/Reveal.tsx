@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -17,16 +17,20 @@ export function RevealLines({ lines, className, delay = 0, as: Tag = "h1" }: { l
   return (
     <Tag ref={ref} className={className} aria-label={lines.join(" ")}>
       {lines.map((l, i) => (
-        <span key={l + i} className="block overflow-hidden pb-[0.08em]" aria-hidden="true">
-          <motion.span
-            className="block"
-            initial={reduce ? false : { y: "110%" }}
-            animate={shown ? { y: "0%" } : { y: "110%" }}
-            transition={{ duration: 1, ease: EASE, delay: delay + i * 0.09 }}
-          >
-            {l}
-          </motion.span>
-        </span>
+        // L'espace entre deux lignes ne se voit pas, mais le texte copié ou cherché reste « Ton panier est vide. ».
+        <Fragment key={l + i}>
+          {i > 0 && " "}
+          <span className="block overflow-hidden pb-[0.08em]" aria-hidden="true">
+            <motion.span
+              className="block"
+              initial={reduce ? false : { y: "110%" }}
+              animate={shown ? { y: "0%" } : { y: "110%" }}
+              transition={{ duration: 1, ease: EASE, delay: delay + i * 0.09 }}
+            >
+              {l}
+            </motion.span>
+          </span>
+        </Fragment>
       ))}
     </Tag>
   );
