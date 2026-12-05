@@ -23,6 +23,8 @@ export interface Beat {
   formats: string[];
   prices: BeatPrice[];
   createdAt: string | null;
+  /** Dernière modification côté API : la date du sitemap. */
+  updatedAt?: string | null;
 }
 
 export interface License {
@@ -49,6 +51,7 @@ type ApiBeat = {
   prices?: BeatPrice[];
   priceCents?: number | null;
   createdAt?: string;
+  updatedAt?: string;
 };
 
 const clean = (list: unknown): string[] =>
@@ -73,6 +76,7 @@ export function normalizeBeat(raw: ApiBeat, apiUrl = API_URL): Beat | null {
     formats: clean(raw.formats),
     prices: Array.isArray(raw.prices) ? raw.prices.filter((p) => p && p.licenseTypeId && Number.isFinite(p.priceCents)) : [],
     createdAt: raw.createdAt ?? null,
+    updatedAt: raw.updatedAt ?? raw.createdAt ?? null,
   };
 }
 

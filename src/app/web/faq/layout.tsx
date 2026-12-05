@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata, PAGES } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Les réponses à tes questions sur les beats, les licences et les paiements.",
-  alternates: { canonical: "/web/faq" },
-  openGraph: {
-    title: "FAQ | Beatmakerz",
-    url: "/web/faq",
-  },
-};
+export const metadata: Metadata = pageMetadata(PAGES.faq);
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

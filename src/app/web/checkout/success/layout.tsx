@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata, PAGES } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Paiement validé",
-  description: "Merci pour ton achat. Retrouve tes téléchargements et licences dans ton compte.",
-  alternates: { canonical: "/web/checkout/success" },
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMetadata(PAGES.success);
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

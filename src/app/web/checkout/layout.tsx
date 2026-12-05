@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata, PAGES } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Paiement",
-  description: "Finalise ta commande de beats en toute sécurité avec Stripe.",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMetadata(PAGES.checkout);
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

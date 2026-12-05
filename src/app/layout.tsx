@@ -9,27 +9,33 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/shop/CartDrawer";
 import { PlayerBar } from "@/components/shop/PlayerBar";
+import { PAGES, SHARE_IMAGE, siteVerification } from "@/lib/seo";
+import { absoluteUrl, SITE, SITE_URL } from "@/lib/site";
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://beatmakerz.fr" : "http://localhost:3000")).replace(/\/$/, "");
-const description = "Des prods pour rappeurs, prêtes à poser : trap, drill, cloud, lofi. Écoute, achète la licence, télécharge tes fichiers tout de suite.";
+// Références écrites en entier : Next remplace les NEXT_PUBLIC_* à la construction (comme l'adresse de l'API).
+const verification = siteVerification({
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  NEXT_PUBLIC_BING_SITE_VERIFICATION: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  applicationName: "Beatmakerz",
-  title: { default: "Beatmakerz · Prods pour rappeurs", template: "%s · Beatmakerz" },
-  description,
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE.name,
+  title: { default: PAGES.home.title, template: "%s · Beatmakerz" },
+  description: PAGES.home.description,
+  authors: [{ name: SITE.name, url: absoluteUrl("/") }],
   openGraph: {
     type: "website",
-    siteName: "Beatmakerz",
-    title: "Beatmakerz · Prods pour rappeurs",
-    description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Beatmakerz" }],
+    siteName: SITE.name,
     locale: "fr_FR",
-    url: siteUrl,
+    title: PAGES.home.title,
+    description: PAGES.home.description,
+    images: [SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: "Beatmakerz · Prods pour rappeurs", description, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title: PAGES.home.title, description: PAGES.home.description, images: [SHARE_IMAGE.url] },
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }] },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  ...(verification ? { verification } : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#09090B", colorScheme: "dark" };
@@ -37,10 +43,10 @@ export const viewport: Viewport = { themeColor: "#09090B", colorScheme: "dark" }
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Beatmakerz",
-  url: siteUrl,
-  logo: `${siteUrl}/icon.svg`,
-  sameAs: ["https://www.tiktok.com/@beatmakerz.pro", "https://www.instagram.com/beatmakerz_pro/", "https://www.youtube.com/@BEATMAKERZ-PRO"],
+  name: SITE.name,
+  url: absoluteUrl("/"),
+  logo: absoluteUrl("/icon.svg"),
+  sameAs: Object.values(SITE.socials),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
