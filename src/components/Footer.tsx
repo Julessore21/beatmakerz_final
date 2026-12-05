@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { LEGAL, NAV, SITE } from "@/lib/site";
 
-const link = "font-mono text-[11px] uppercase tracking-[0.14em] text-white/75 transition-colors hover:text-white";
+/** Sur mobile, chaque lien fait au moins 44 px de haut : une cible facile à toucher au doigt. */
+const link = "inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-white/75 transition-colors hover:text-white sm:min-h-0";
 
 /** Le pied de page : un grand bloc violet, le nom en très grand, les liens en mono entre crochets. */
 export function Footer() {
