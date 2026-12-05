@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LEGAL, NAV, SITE } from "@/lib/site";
 
 /** Sur mobile, chaque lien fait au moins 44 px de haut : une cible facile à toucher au doigt. */
-const link = "inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-white/75 transition-colors hover:text-white sm:min-h-0";
+const link = "inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-white underline-offset-[6px] hover:underline sm:min-h-0";
 
 /** Le pied de page : un grand bloc violet, le nom en très grand, les liens en mono entre crochets. */
 export function Footer() {
@@ -18,7 +18,7 @@ export function Footer() {
             ))}
           </Col>
           <Col title="Contact">
-            <a href={`mailto:${SITE.email}`} className={`${link} normal-case`}>
+            <a href={`mailto:${SITE.email}`} className={`${link} normal-case tracking-[0.04em]`}>
               [ {SITE.email} ]
             </a>
             <Link href="/web/contact" className={link}>
@@ -55,7 +55,7 @@ export function Footer() {
           </text>
         </svg>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-white/20 pt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-white/60 sm:flex-row sm:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t border-white/25 pt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-white sm:flex-row sm:justify-between">
           <span>© {new Date().getFullYear()} Beatmakerz</span>
           <span>Paiement sécurisé par Stripe</span>
           <span>Tous droits réservés</span>
@@ -68,7 +68,7 @@ export function Footer() {
 function Col({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">{title}</p>
+      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white">{title}</p>
       <div className="mt-4 flex flex-col items-start gap-2.5">{children}</div>
     </div>
   );

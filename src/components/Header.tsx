@@ -9,7 +9,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { NAV, SITE } from "@/lib/site";
 import { cn } from "@/lib/cn";
-import { LogoMark } from "./Logo";
 
 /** La navigation : une pilule de verre qui flotte en haut de chaque page. */
 export function Header() {
@@ -32,9 +31,8 @@ export function Header() {
     <>
       <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4">
         <div className="flex h-14 w-full max-w-[780px] items-center justify-between gap-3 rounded-full border border-white/10 bg-[linear-gradient(100deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03)_60%,rgba(255,255,255,0.08)),linear-gradient(rgba(9,9,11,0.72),rgba(9,9,11,0.72))] pl-3 pr-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-          <Link href="/" aria-label="Beatmakerz, accueil" className="flex shrink-0 items-center gap-2.5 pl-1">
-            <LogoMark className="h-7 w-7" />
-            <span className="hidden text-[13px] font-semibold tracking-[0.16em] xs:inline">BEATMAKERZ</span>
+          <Link href="/" aria-label="Beatmakerz, accueil" className="flex h-11 shrink-0 items-center rounded-full px-3">
+            <span className="text-[13px] font-semibold tracking-[0.16em]">BEATMAKERZ</span>
           </Link>
 
           <nav className="hidden items-center md:flex" aria-label="Navigation principale">

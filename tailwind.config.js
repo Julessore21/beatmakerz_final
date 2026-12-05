@@ -31,7 +31,7 @@ module.exports = {
         accent: {
           DEFAULT: "#7C5CFF",
           soft: "rgba(124,92,255,0.14)",
-          deep: "#5B2CC9",
+          deep: "#2E1270",
         },
         // Anciens noms (admin) gardés pour ne rien casser.
         brand: {
