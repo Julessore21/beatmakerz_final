@@ -135,9 +135,9 @@ export async function fetchBeat(id: string, init?: RequestInit): Promise<Beat | 
   return normalizeBeat((await res.json()) as ApiBeat);
 }
 
-export const fetchLicenses = () => getJson<License[]>("/licenses");
+export const fetchLicenses = (init?: RequestInit) => getJson<License[]>("/licenses", init);
 
-export const fetchCustomProdPrice = () => getJson<{ priceCents: number | null; currency: string }>("/checkout/custom-prod");
+export const fetchCustomProdPrice = (init?: RequestInit) => getJson<{ priceCents: number | null; currency: string }>("/checkout/custom-prod", init);
 
 /** Les genres présents dans le catalogue, les plus fréquents d'abord. */
 export function genresOf(beats: Beat[]): string[] {
