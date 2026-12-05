@@ -13,20 +13,24 @@ async function load(id: string): Promise<Beat | null> {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
+  const url = `/web/prod/${id}`;
   const beat = await load(id);
-  if (!beat) return { title: "Prod", alternates: { canonical: `/web/prod/${id}` } };
+  if (!beat) return { title: "Prod", description: "Écoute l’extrait et choisis ta licence sur Beatmakerz.", alternates: { canonical: url } };
   const meta = [beat.genres[0], beat.bpm ? `${beat.bpm} BPM` : null, beat.key].filter(Boolean).join(" · ");
   const description = `${beat.title}${meta ? ` (${meta})` : ""} : écoute l’extrait et achète la licence sur Beatmakerz.`;
+  const shareTitle = `${beat.title} · Beatmakerz`;
   return {
     title: beat.title,
     description,
-    alternates: { canonical: `/web/prod/${id}` },
-    openGraph: { title: `${beat.title} · Beatmakerz`, description, type: "music.song", url: `/web/prod/${id}` },
+    alternates: { canonical: url },
+    // L'image de partage vient de ./opengraph-image.tsx (propre à chaque prod).
+    openGraph: { title: shareTitle, description, type: "music.song", url, siteName: "Beatmakerz", locale: "fr_FR" },
+    twitter: { card: "summary_large_image", title: shareTitle, description, images: [`${url}/opengraph-image`] },
   };
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const beat = await load(id);
-  return <BeatView id={id} initial={beat} />;
+  return <BeatView key={id} id={id} initial={beat} />;
 }
