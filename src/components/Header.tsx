@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Plus, User } from "lucide-react";
+import { Plus, ShoppingBag, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { NAV, SITE } from "@/lib/site";
@@ -57,14 +57,27 @@ export function Header() {
             >
               <User className="h-[17px] w-[17px]" />
             </Link>
-            <button
-              type="button"
-              onClick={open}
-              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-accent px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-accent/85"
-              aria-label={`Panier, ${count} prod${count > 1 ? "s" : ""}`}
+            <Link
+              href="/web/panier"
+              onClick={(e) => {
+                // Clic simple : le panier latéral s'ouvre, comme avant. Cmd/Ctrl-clic ou nouvel onglet : la page /web/panier.
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                open();
+              }}
+              className="relative grid h-11 w-11 place-items-center rounded-full bg-white/[0.06] text-white transition-colors hover:bg-white/[0.12] hover:text-brand-lavender"
+              aria-label={count > 0 ? `Panier, ${count} prod${count > 1 ? "s" : ""}` : "Panier"}
             >
-              [ Panier{count > 0 ? ` · ${count}` : ""} ]
-            </button>
+              <ShoppingBag className="h-[18px] w-[18px]" />
+              {count > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0.5 top-0.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-brand px-1 text-[12px] font-semibold leading-none tabular-nums text-white ring-2 ring-ink"
+                >
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </Link>
             <button
               type="button"
               onClick={() => setMenu((m) => !m)}
