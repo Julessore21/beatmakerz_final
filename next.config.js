@@ -14,6 +14,16 @@ const HIDDEN_IN_V1 = [
   "/web/vendeur/:path*",
 ];
 
+/**
+ * Une seule adresse pour le site : en production, toute autre adresse (beatmakerz.fr sans www, les
+ * adresses *.vercel.app des projets Vercel) mène à www.beatmakerz.fr, sinon Google voit le même site
+ * en double. Les versions d'essai (VERCEL_ENV=preview) restent lisibles à leur adresse.
+ */
+const SITE_HOST = "www.beatmakerz.fr";
+const ONE_HOST = process.env.VERCEL_ENV === "production"
+  ? [{ source: "/:path*", missing: [{ type: "host", value: SITE_HOST.replace(/\./g, "\\.") }], destination: `https://${SITE_HOST}/:path*`, permanent: true }]
+  : [];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -54,6 +64,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      ...ONE_HOST,
       ...HIDDEN_IN_V1.map((source) => ({ source, destination: "/web/catalogue", permanent: false })),
       { source: "/abonnements", destination: "/web/abonnements", permanent: true },
       { source: "/prodsurmesure", destination: "/web/prodsurmesure", permanent: true },
