@@ -107,7 +107,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       a.volume = 0.8;
     }
     const onTime = () => setCurrentTime(a.currentTime);
-    const onMeta = () => Number.isFinite(a.duration) && setDuration(a.duration);
+    // Un MP3 à débit variable fait surestimer sa durée au navigateur : celle de l'extrait, connue de l'API, fait alors foi.
+    const onMeta = () => {
+      const known = trackRef.current?.previewSeconds;
+      if (Number.isFinite(a.duration)) setDuration(known && a.duration > known * 1.1 ? known : a.duration);
+    };
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
     const onPlaying = () => setIsLoading(false);

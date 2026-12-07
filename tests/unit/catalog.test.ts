@@ -23,10 +23,9 @@ describe("catalogue", () => {
   it("lit une prod de l’API sans rien inventer", () => {
     const b = normalizeBeat(
       { _id: "x1", title: " Dark Melo ", bpm: 110.4, genres: ["Trap", ""], assets: [{ type: "preview", durationSec: 45 }], prices: [{ licenseTypeId: "l1", code: "Basic", priceCents: 999, currency: "EUR" }] },
-      "https://api.test",
     );
-    expect(b).toMatchObject({ id: "x1", title: "Dark Melo", bpm: 110, key: null, genres: ["Trap"], artist: "Beatmakerz", previewUrl: "https://api.test/beats/x1/stream/preview", previewSeconds: 45, coverUrl: null });
-    expect(normalizeBeat({ _id: "x2", title: "Sans extrait" }, "https://api.test")?.previewUrl).toBeNull();
+    expect(b).toMatchObject({ id: "x1", title: "Dark Melo", bpm: 110, key: null, genres: ["Trap"], artist: "Beatmakerz", previewUrl: "/ecoute/x1", previewSeconds: 45, coverUrl: null });
+    expect(normalizeBeat({ _id: "x2", title: "Sans extrait" })?.previewUrl).toBeNull();
     expect(normalizeBeat({ title: "Sans id" })).toBeNull();
   });
 

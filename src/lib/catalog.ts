@@ -58,7 +58,7 @@ const clean = (list: unknown): string[] =>
   Array.isArray(list) ? list.filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim()) : [];
 
 /** Une prod telle que l'API la renvoie → ce que le site affiche. Rien d'inventé : une donnée absente reste nulle. */
-export function normalizeBeat(raw: ApiBeat, apiUrl = API_URL): Beat | null {
+export function normalizeBeat(raw: ApiBeat): Beat | null {
   const id = String(raw._id ?? raw.id ?? "");
   if (!id || !raw.title) return null;
   const preview = raw.assets?.find((a) => a.type === "preview");
@@ -71,7 +71,8 @@ export function normalizeBeat(raw: ApiBeat, apiUrl = API_URL): Beat | null {
     genres: clean(raw.genres),
     moods: clean(raw.moods),
     coverUrl: raw.coverUrl || null,
-    previewUrl: preview ? `${apiUrl}/beats/${id}/stream/preview` : null,
+    // Le site sert l’extrait lui-même : il en répare le début (`app/ecoute/[id]/route.ts`).
+    previewUrl: preview ? `/ecoute/${id}` : null,
     previewSeconds: preview?.durationSec ?? null,
     formats: clean(raw.formats),
     prices: Array.isArray(raw.prices) ? raw.prices.filter((p) => p && p.licenseTypeId && Number.isFinite(p.priceCents)) : [],
