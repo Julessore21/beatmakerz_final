@@ -21,7 +21,7 @@ const HIDDEN_IN_V1 = [
  */
 const SITE_HOST = "www.beatmakerz.fr";
 const ONE_HOST = process.env.VERCEL_ENV === "production"
-  ? [{ source: "/:path*", missing: [{ type: "host", value: SITE_HOST.replace(/\./g, "\\.") }], destination: `https://${SITE_HOST}/:path*`, permanent: true }]
+  ? [{ source: "/:path*", missing: [{ type: "host", value: SITE_HOST }], destination: `https://${SITE_HOST}/:path*`, permanent: true }]
   : [];
 
 /** @type {import('next').NextConfig} */
