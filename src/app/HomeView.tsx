@@ -270,9 +270,10 @@ function NowCard({ beat, queue }: { beat: Beat; queue: Beat[] }) {
 
 /**
  * Les cartes de la sélection, au fil du défilement (natif, jamais intercepté) : chaque carte avance avec la page sans
- * jamais s'arrêter. Elle arrive petite, grandit jusqu'à remplir l'écran sous l'en-tête, et rapetisse aussitôt pendant que
- * la suivante grandit. Une seule courbe douce, sans palier : 0 hors de l'écran, 1 pile au milieu. En mouvement réduit,
- * les cartes restent à leur taille.
+ * jamais s'arrêter. Elle arrive petite, grandit jusqu'à remplir l'écran en hauteur, et rapetisse aussitôt pendant que
+ * la suivante grandit. Une seule courbe douce, sans palier : 0 hors de l'écran, 1 pile au milieu. La pochette est un
+ * rectangle haut (jamais plus large que les trois quarts de sa hauteur), de toute la hauteur de l'écran, que le lecteur
+ * soit ouvert ou non. En mouvement réduit, les cartes restent à leur taille.
  */
 const swell = (p: number) => (1 - Math.cos(2 * Math.PI * p)) / 2;
 
@@ -300,13 +301,13 @@ function Showcase({ beat, index, total, queue }: { beat: Beat; index: number; to
   ];
 
   return (
-    <div ref={ref} className="h-[100svh] motion-reduce:h-auto motion-reduce:py-8">
-      <div className="h-[calc(100svh-var(--player-h))] pb-4 pt-20 sm:pb-6 sm:pt-24 motion-reduce:h-[calc(100svh-6rem)] motion-reduce:pt-0">
+    <div ref={ref} className="py-8">
+      <div className="h-[calc(100svh-2rem)]">
         <motion.div
           style={reduce ? undefined : { scale, opacity, transformOrigin }}
           className="flex h-full flex-col gap-5 will-change-transform landscape:grid landscape:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] landscape:items-center landscape:gap-12 lg:landscape:gap-16"
         >
-          <Link href={`/web/prod/${beat.id}`} className="block min-h-0 flex-1 rounded-[28px] landscape:h-full" aria-label={`Fiche de ${beat.title}`}>
+          <Link href={`/web/prod/${beat.id}`} className="block min-h-0 flex-1 rounded-[28px] landscape:aspect-[3/4] landscape:h-full landscape:max-w-full" aria-label={`Fiche de ${beat.title}`}>
             <BeatCover id={beat.id} title={beat.title} genres={beat.genres} bpm={beat.bpm} keyName={beat.key} url={beat.coverUrl} index={index} playing={playing} className="h-full w-full rounded-[28px] border border-white/10" />
           </Link>
           <div className="shrink-0">
