@@ -269,21 +269,20 @@ function NowCard({ beat, queue }: { beat: Beat; queue: Beat[] }) {
 }
 
 /**
- * Les cartes de la sélection prennent la scène l'une après l'autre, au fil du défilement (natif, jamais intercepté) :
- * chaque carte occupe un bloc de 130 % de la hauteur d'écran et y reste collée sur 100 %. Elle arrive petite,
- * grandit jusqu'à remplir l'écran sous l'en-tête, tient un instant, puis rapetisse pendant que la suivante grandit
- * à sa place. En mouvement réduit : ni échelle ni collage, les cartes restent à leur taille.
+ * Les cartes de la sélection, au fil du défilement (natif, jamais intercepté) : chaque carte avance avec la page sans
+ * jamais s'arrêter. Elle arrive petite, grandit jusqu'à remplir l'écran sous l'en-tête, et rapetisse aussitôt pendant que
+ * la suivante grandit. Une seule courbe douce, sans palier : 0 hors de l'écran, 1 pile au milieu. En mouvement réduit,
+ * les cartes restent à leur taille.
  */
-const STAGE = 1.3;
-const HOLD: [number, number] = [1 / (1 + STAGE), STAGE / (1 + STAGE)];
+const swell = (p: number) => (1 - Math.cos(2 * Math.PI * p)) / 2;
 
 /** Une prod présentée en grand : la pochette à gauche, sa fiche à droite (façon fiche projet). */
 function Showcase({ beat, index, total, queue }: { beat: Beat; index: number; total: number; queue: Beat[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, HOLD[0], HOLD[1], 1], [0.6, 1, 1, 0.6]);
-  const opacity = useTransform(scrollYProgress, [0, HOLD[0], HOLD[1], 1], [0.35, 1, 1, 0.35]);
+  const scale = useTransform(scrollYProgress, (p) => 0.6 + 0.4 * swell(p));
+  const opacity = useTransform(scrollYProgress, (p) => 0.35 + 0.65 * swell(p));
   // Elle grandit depuis son bord haut et rapetisse vers son bord bas : les deux cartes restent proches, sans trou noir entre elles.
   const transformOrigin = useTransform(scrollYProgress, (p) => (p < 0.5 ? "50% 0%" : "50% 100%"));
   const { track, isPlaying, toggle } = useAudio();
@@ -301,8 +300,8 @@ function Showcase({ beat, index, total, queue }: { beat: Beat; index: number; to
   ];
 
   return (
-    <div ref={ref} className="h-[130svh] motion-reduce:h-auto motion-reduce:py-8">
-      <div className="sticky top-0 h-[calc(100svh-var(--player-h))] pb-4 pt-20 sm:pb-6 sm:pt-24 motion-reduce:static motion-reduce:h-[calc(100svh-6rem)] motion-reduce:pt-0">
+    <div ref={ref} className="h-[100svh] motion-reduce:h-auto motion-reduce:py-8">
+      <div className="h-[calc(100svh-var(--player-h))] pb-4 pt-20 sm:pb-6 sm:pt-24 motion-reduce:h-[calc(100svh-6rem)] motion-reduce:pt-0">
         <motion.div
           style={reduce ? undefined : { scale, opacity, transformOrigin }}
           className="flex h-full flex-col gap-5 will-change-transform landscape:grid landscape:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] landscape:items-center landscape:gap-12 lg:landscape:gap-16"
