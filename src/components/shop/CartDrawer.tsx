@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loader2, Lock, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { FORMAT_LABEL } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { useFormat } from "@/lib/useFormat";
 import { FormError } from "@/components/ui/LineField";
 import { pill } from "@/components/ui/Pill";
 import { Cover } from "./Cover";
@@ -15,6 +17,7 @@ import { WaiverCheck } from "./WaiverCheck";
 export function CartDrawer() {
   const { isOpen, close, lines, totalCents, currency, remove, checkout, error } = useCart();
   const router = useRouter();
+  const format = useFormat();
   const [paying, setPaying] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [waiver, setWaiver] = useState(false);
@@ -88,7 +91,9 @@ export function CartDrawer() {
                     <Link href={`/web/prod/${l.beatId}`} onClick={close} className="block truncate text-[18px] font-medium tracking-[-0.02em] hover:underline hover:decoration-1 hover:underline-offset-4">
                       {l.title}
                     </Link>
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-muted">Licence {l.licenseCode}</p>
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                      Licence {l.licenseCode} · {FORMAT_LABEL[format]}
+                    </p>
                   </div>
                   <div className="text-right">
                     <p className="text-[16px] font-medium tabular-nums">{formatPrice(l.priceCents, l.currency)}</p>

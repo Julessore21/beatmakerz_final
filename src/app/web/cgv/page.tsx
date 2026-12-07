@@ -21,7 +21,7 @@ const sections: LegalSection[] = [
   {
     title: "2. Produits et Services",
     content:
-      "Nous proposons à la vente des instrumentales de musique en format numérique (fichier MP3, et fichier WAV lorsque l'instrumentale en dispose), ainsi que des productions sur mesure. Chaque instrumentale est décrite sur une page dédiée avec ses caractéristiques (titre, tempo, tonalité, formats disponibles, extrait).",
+      "Nous proposons à la vente des instrumentales de musique en format numérique (fichier MP3 ou WAV, au choix ; lorsque l'instrumentale n'existe qu'en MP3, le fichier WAV est obtenu par conversion de ce MP3), ainsi que des productions sur mesure. Chaque instrumentale est décrite sur une page dédiée avec ses caractéristiques (titre, tempo, tonalité, formats disponibles, extrait).",
   },
   {
     title: "3. Prix",
@@ -43,7 +43,7 @@ const sections: LegalSection[] = [
   {
     title: "6. Livraison des Instrumentales",
     content:
-      "Une fois le paiement validé, les fichiers compris dans la licence achetée (MP3, et WAV lorsque l'instrumentale en dispose) sont immédiatement téléchargeables depuis votre compte utilisateur. La prod sur mesure est livrée par e-mail.",
+      "Une fois le paiement validé, les fichiers compris dans la licence achetée (MP3 et WAV) sont immédiatement téléchargeables depuis votre compte utilisateur. La prod sur mesure est livrée par e-mail.",
   },
   {
     title: "7. Droit de Rétractation",

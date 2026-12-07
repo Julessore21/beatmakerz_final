@@ -7,8 +7,9 @@ import { Loader2, Lock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart, type CartLine } from "@/context/CartContext";
 import { useAudio } from "@/context/AudioPlayerContext";
-import type { Beat } from "@/lib/catalog";
+import { FORMAT_LABEL, type Beat } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { useFormat } from "@/lib/useFormat";
 import { useCatalog } from "@/lib/useCatalog";
 import { cn } from "@/lib/cn";
 import { FadeUp } from "@/components/fx/Reveal";
@@ -139,7 +140,7 @@ export default function PanierPage() {
         <ol className="grid min-w-0 gap-8 border-t border-line pt-8 sm:grid-cols-3 sm:gap-6 lg:col-start-1 lg:-mt-6" aria-label="Après le paiement">
           {[
             ["Paiement", "Par carte, sécurisé par Stripe. Nous ne voyons jamais tes données bancaires."],
-            ["Fichiers", "Le MP3, et le WAV quand la prod en a un, à télécharger dans ton compte dès le paiement."],
+            ["Fichiers", "En MP3 ou en WAV, au choix, à télécharger dans ton compte dès le paiement."],
             ["Licence", "Usage commercial : streaming, clips, scène. Non exclusive, revente interdite."],
           ].map(([k, v], i) => (
             <li key={k}>
@@ -159,7 +160,8 @@ export default function PanierPage() {
 function CartRow({ line, index, beat, queue, onRemove }: { line: CartLine; index: number; beat: Beat | undefined; queue: Beat[]; onRemove: () => void }) {
   const { track, isPlaying } = useAudio();
   const playing = !!beat && track?.id === beat.id && isPlaying;
-  const meta = [`Licence ${line.licenseCode}`, line.genres?.[0], beat?.bpm ? `${beat.bpm} BPM` : null, beat?.key].filter(Boolean).join(" · ");
+  const format = useFormat();
+  const meta = [`Licence ${line.licenseCode}`, FORMAT_LABEL[format], line.genres?.[0], beat?.bpm ? `${beat.bpm} BPM` : null, beat?.key].filter(Boolean).join(" · ");
   const price = formatPrice(line.priceCents, line.currency);
   const removeButton = (
     <button

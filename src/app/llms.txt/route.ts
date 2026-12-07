@@ -45,7 +45,7 @@ export async function GET() {
     "- Langue : français",
     ...(beatPrice ? [`- Prix d’une prod du catalogue : ${beatPrice}, sans abonnement`] : []),
     "- Paiement : carte bancaire (Visa, Mastercard, American Express) via Stripe",
-    "- Livraison : le MP3, et le WAV quand la prod en a un, à télécharger dans le compte dès le paiement",
+    "- Livraison : en MP3 ou en WAV, au choix, à télécharger dans le compte dès le paiement",
     `- Contact : ${SITE.email} · ${absoluteUrl("/web/contact")}`,
     `- Réseaux : TikTok ${SITE.socials.tiktok} · Instagram ${SITE.socials.instagram} · YouTube ${SITE.socials.youtube}`,
     "",

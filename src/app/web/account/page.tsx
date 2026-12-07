@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { fetchDownloadUrl, fetchOrders, type Order, type PurchasedItem } from "@/lib/services/user-api";
 import { FORMAT_LABEL } from "@/lib/catalog";
 import { formatDate, formatPrice } from "@/lib/format";
+import { preferredFirst, useFormat } from "@/lib/useFormat";
 import { FadeUp } from "@/components/fx/Reveal";
 import { FormError } from "@/components/ui/LineField";
 import { PageHero } from "@/components/ui/PageHero";
@@ -115,7 +116,8 @@ export default function AccountPage() {
 function Purchase({ order, item, index }: { order: Order; item: PurchasedItem; index: number }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const files = item.files ?? ["mp3"];
+  const format = useFormat();
+  const files = preferredFirst(item.files ?? ["mp3"], format);
   const title = item.beat?.title ?? "Prod";
 
   const download = async (type: string) => {

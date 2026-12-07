@@ -19,6 +19,7 @@ import { SectionBar } from "@/components/ui/SectionBar";
 import { StatusPage } from "@/components/ui/StatusPage";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { BeatCover } from "@/components/shop/BeatCover";
+import { FormatPicker } from "@/components/shop/FormatPicker";
 import { EqBars, PlayToggle } from "@/components/shop/PlayToggle";
 import { TrackList } from "@/components/shop/TrackList";
 
@@ -191,6 +192,7 @@ function LicenseBox({ beat }: { beat: Beat }) {
   const [copied, setCopied] = useState(false);
   const license = licenses?.find((l) => l.id === chosen?.licenseTypeId);
   const files = license ? license.files.filter((f) => beat.formats.includes(f)) : beat.formats.filter((f) => f !== "stems");
+  const choice = files.includes("mp3") && files.includes("wav");
 
   const share = async () => {
     const url = window.location.href;
@@ -236,10 +238,11 @@ function LicenseBox({ beat }: { beat: Beat }) {
           </Tag>
           <p className="mt-6 text-[52px] font-medium leading-none tracking-[-0.045em] tabular-nums sm:text-[64px]">{formatPrice(chosen.priceCents, chosen.currency)}</p>
           <p className="mt-3 text-[15px] text-fg-muted">Pour poser sur cette prod et la sortir.</p>
+          {choice && <FormatPicker className="mt-7" />}
           <DashList
             className="mt-7 border-t border-line pt-6"
             items={[
-              ...(files.length > 0 ? [`Fichiers : ${files.map((f) => FORMAT_LABEL[f] ?? f).join(" + ")}`] : []),
+              ...(files.length > 0 && !choice ? [`Fichiers : ${files.map((f) => FORMAT_LABEL[f] ?? f).join(" + ")}`] : []),
               "Usage commercial : streaming, clips, scène",
               "Non exclusive, revente de la prod interdite",
               "Téléchargement dans ton compte dès le paiement",

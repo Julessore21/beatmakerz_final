@@ -116,7 +116,7 @@ export function HomeView({ initialBeats }: { initialBeats: Beat[] | null }) {
               tag="Licence"
               price={basicPrice}
               text="Pour poser sur une prod du catalogue et la sortir."
-              points={["Usage commercial : streaming, clips, scène", "MP3 haute qualité, WAV selon la prod", "Fichiers dans ton compte dès le paiement", "Non exclusive, revente interdite"]}
+              points={["Usage commercial : streaming, clips, scène", "En MP3 ou en WAV, au choix", "Fichiers dans ton compte dès le paiement", "Non exclusive, revente interdite"]}
               cta={{ href: "/web/catalogue", label: "Choisir une prod" }}
               primary
             />
@@ -163,7 +163,7 @@ export function HomeView({ initialBeats }: { initialBeats: Beat[] | null }) {
         </div>
         <Accordion
           items={[
-            { q: "Qu’est-ce que je reçois après l’achat ?", a: "Le fichier MP3 de la prod, et le WAV quand la prod en a un. Ils sont à télécharger dans ton compte dès que le paiement est validé." },
+            { q: "Qu’est-ce que je reçois après l’achat ?", a: "La prod en MP3 ou en WAV, au choix, à télécharger dans ton compte dès que le paiement est validé." },
             { q: "Je peux sortir mon morceau sur les plateformes ?", a: "Oui. La licence permet l’usage commercial : streaming, clips, scène. Elle n’est pas exclusive, et la revente de la prod est interdite." },
             { q: "Comment marche la prod sur mesure ?", a: "Tu remplis un brief (genre, tempo, ambiance, références), tu paies, et on compose ta prod. Elle est exclusive et n’est jamais remise en vente." },
             { q: "Je dois créer un compte ?", a: "Seulement au moment de payer : c’est là que tes fichiers t’attendent. Tu peux écouter et remplir ton panier sans compte." },

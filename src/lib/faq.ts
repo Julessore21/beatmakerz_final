@@ -10,7 +10,8 @@ export const FAQ_GROUPS: { title: string; items: FaqItem[] }[] = [
   {
     title: "Acheter une prod",
     items: [
-      { q: "Qu’est-ce que je reçois après l’achat ?", a: "Le fichier MP3 de la prod, et le WAV quand la prod en a un (c’est indiqué sur sa fiche). Ils sont à télécharger dans ton compte dès que le paiement est validé." },
+      { q: "Qu’est-ce que je reçois après l’achat ?", a: "La prod en MP3 ou en WAV, au choix. Les deux sont à télécharger dans ton compte dès que le paiement est validé." },
+      { q: "MP3 ou WAV, je prends quoi ?", a: "Le MP3 est léger et se lit partout : parfait pour écrire et poser. Le WAV est le format des logiciels de studio : prends-le pour enregistrer ou l’envoyer à ton ingé son. Le prix est le même. Quand une prod n’existe qu’en MP3, son WAV est fait à partir du MP3 : même son, autre format." },
       { q: "Je dois créer un compte ?", a: "Seulement au moment de payer. Tu peux écouter et remplir ton panier sans compte ; il te suit quand tu te connectes." },
       { q: "Quels moyens de paiement ?", a: "La carte bancaire (Visa, Mastercard, American Express) via Stripe, notre prestataire de paiement sécurisé. Nous ne voyons jamais tes données bancaires." },
       { q: "Je peux écouter avant d’acheter ?", a: "Oui, chaque prod a son extrait. Lance-le depuis le catalogue ou sa fiche : le lecteur te suit sur tout le site." },
