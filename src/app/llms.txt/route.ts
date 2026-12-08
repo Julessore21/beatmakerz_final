@@ -2,7 +2,7 @@ import { cheapest, fetchCatalogForPage, fetchCustomProdPrice, fetchLicenses, FOR
 import { FAQ_GROUPS } from "@/lib/faq";
 import { formatPrice } from "@/lib/format";
 import { PAGES } from "@/lib/seo";
-import { absoluteUrl, SITE } from "@/lib/site";
+import { absoluteUrl, GUIDES, SITE } from "@/lib/site";
 
 /** Rendu à chaque lecture, comme le sitemap : prix et catalogue viennent de l'API (gardés 5 minutes), jamais figés à la construction. */
 export const dynamic = "force-dynamic";
@@ -64,6 +64,10 @@ export async function GET() {
           return `- ${link(b.title, `/web/prod/${b.id}`)} : ${facts ? `prod ${facts}` : "prod"}${p ? ` · licence ${p.code} ${formatPrice(p.priceCents, p.currency)}` : ""}`;
         })
       : [`- Le catalogue complet : ${absoluteUrl("/web/catalogue")}`]),
+    "",
+    "## Guides",
+    "",
+    ...GUIDES.map((g) => `- ${link(g.question, g.href)} : ${Object.values(PAGES).find((p) => p.path === g.href)?.description ?? g.label}`),
     "",
     "## Questions fréquentes",
     "",

@@ -11,7 +11,18 @@ export type TocItem = { id: string; n: string; label: string };
  * Le sommaire collant des textes légaux : la section en cours de lecture s'allume,
  * puis les autres textes. Au téléphone, il se replie en tête de page.
  */
-export function LegalToc({ items, current }: { items: TocItem[]; current: string }) {
+export function LegalToc({
+  items,
+  current,
+  links = LEGAL,
+  linksLabel = "Autres textes",
+}: {
+  items: TocItem[];
+  current: string;
+  /** Les liens sous le sommaire : les textes légaux, ou ceux d'un guide. */
+  links?: readonly { href: string; label: string }[];
+  linksLabel?: string;
+}) {
   const [active, setActive] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -47,7 +58,7 @@ export function LegalToc({ items, current }: { items: TocItem[]; current: string
 
   const others = (
     <ul className="space-y-1">
-      {LEGAL.map((l) => (
+      {links.map((l) => (
         <li key={l.href}>
           <Link
             href={l.href}
@@ -78,7 +89,7 @@ export function LegalToc({ items, current }: { items: TocItem[]; current: string
       <nav aria-label="Sommaire" className="hidden lg:sticky lg:top-28 lg:block lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-2">
         <p className="eyebrow">[ Sommaire ]</p>
         <div className="mt-4">{list}</div>
-        <p className="eyebrow mt-10">[ Autres textes ]</p>
+        <p className="eyebrow mt-10">[ {linksLabel} ]</p>
         <div className="mt-3">{others}</div>
       </nav>
     </>

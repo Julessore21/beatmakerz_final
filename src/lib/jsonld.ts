@@ -1,6 +1,6 @@
 import { type Beat } from "./catalog";
 import type { FaqItem } from "./faq";
-import { beatSeo } from "./seo";
+import { beatSeo, type PageSeo } from "./seo";
 import { absoluteUrl, SITE, SITE_URL } from "./site";
 
 /**
@@ -126,6 +126,41 @@ export function contactGraph(): Node {
     name: "Contact Beatmakerz",
     isPartOf: { "@id": SITE_ID },
     about: { "@id": ORG_ID },
+  };
+}
+
+/** Un guide : l'article signé Beatmakerz, ses questions telles qu'affichées, et son fil d'Ariane visible. */
+export function guideArticleGraph({ page, headline, crumb, published, faq }: { page: PageSeo; headline: string; crumb: string; published: string; faq: FaqItem[] }): Node {
+  const url = absoluteUrl(page.path);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline,
+        description: page.description,
+        url,
+        mainEntityOfPage: url,
+        image: absoluteUrl("/opengraph-image"),
+        datePublished: published,
+        dateModified: page.updated,
+        inLanguage: "fr-FR",
+        author: { "@id": ORG_ID },
+        publisher: { "@id": ORG_ID },
+        isPartOf: { "@id": SITE_ID },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        url,
+        mainEntity: faq.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } })),
+      },
+      breadcrumbs([
+        { name: "Accueil", path: "/" },
+        { name: crumb, path: page.path },
+      ]),
+    ],
   };
 }
 

@@ -40,3 +40,21 @@ export const LEGAL = [
   { href: "/web/politique", label: "Confidentialité" },
   { href: "/web/retractation", label: "Rétractation" },
 ] as const;
+
+/** Les guides de la prod sur mesure, aussi liés depuis sa page. */
+export const GUIDES_SUR_MESURE = [
+  { href: "/web/guides/commander-prod-sur-mesure", label: "Commander une prod", question: "Où commander une prod sur mesure pour mon rap ?" },
+  { href: "/web/guides/prix-prod-sur-mesure", label: "Prix d’une prod sur mesure", question: "Combien coûte une prod faite sur mesure par un beatmaker ?" },
+  { href: "/web/guides/trouver-beatmaker-francais", label: "Trouver un beatmaker", question: "Comment trouver un beatmaker français pour mon projet ?" },
+  { href: "/web/guides/decrire-sa-prod", label: "Décrire sa prod", question: "Décris ta prod à un beatmaker et reçois le son que tu veux" },
+] as const;
+
+/** Les guides pour acheter une prod, aussi liés depuis le catalogue. */
+export const GUIDES_ACHAT = [
+  { href: "/web/guides/acheter-prod-rap-france", label: "Acheter une prod", question: "Où acheter une prod de rap en France ?" },
+  { href: "/web/guides/alternative-francaise-beatstars", label: "Alternative à BeatStars", question: "Une alternative française à BeatStars pour acheter des prods ?" },
+  { href: "/web/guides/type-beats-francais", label: "Type beats français", question: "Où trouver des type beats français de qualité ?" },
+] as const;
+
+/** Tous les guides : le pied de page, les « à lire aussi » et le llms.txt lisent cette liste. */
+export const GUIDES = [...GUIDES_ACHAT, ...GUIDES_SUR_MESURE] as const;
