@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LEGAL, NAV, SITE } from "@/lib/site";
+import { GUIDES, LEGAL, NAV, SITE } from "@/lib/site";
 
 /** Sur mobile, chaque lien fait au moins 44 px de haut : une cible facile à toucher au doigt. */
 const link = "inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-white underline-offset-[6px] hover:underline sm:min-h-0";
@@ -46,6 +46,13 @@ export function Footer() {
               </Link>
             ))}
           </Col>
+          <Col title="Guides" wide>
+            {GUIDES.map((g) => (
+              <Link key={g.href} href={g.href} className={link}>
+                [ {g.label} ]
+              </Link>
+            ))}
+          </Col>
         </div>
 
         {/* Le nom remplit exactement la largeur, quelle que soit l'écran. */}
@@ -65,11 +72,12 @@ export function Footer() {
   );
 }
 
-function Col({ title, children }: { title: string; children: React.ReactNode }) {
+/** Une colonne de liens ; « wide » : toute la largeur, les liens à la suite (les guides). */
+function Col({ title, wide = false, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <div>
+    <div className={wide ? "sm:col-span-2 lg:col-span-4" : undefined}>
       <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white">{title}</p>
-      <div className="mt-4 flex flex-col items-start gap-2.5">{children}</div>
+      <div className={`mt-4 flex flex-col items-start gap-x-6 gap-y-2.5 ${wide ? "sm:flex-row sm:flex-wrap" : ""}`}>{children}</div>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { fetchCatalogForPage } from "@/lib/catalog";
 import { catalogueGraph } from "@/lib/jsonld";
+import { GUIDES_ACHAT } from "@/lib/site";
+import { GuideLinks } from "@/components/GuideLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { Catalogue } from "./Catalogue";
 
@@ -14,9 +16,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       {beats && beats.length > 0 && <JsonLd data={catalogueGraph(beats)} />}
-      <Suspense>
-        <Catalogue initialBeats={beats} />
-      </Suspense>
+      {/* Le bloc borne la barre de filtres collante : elle ne suit pas jusque sur les guides. */}
+      <div>
+        <Suspense>
+          <Catalogue initialBeats={beats} />
+        </Suspense>
+      </div>
+      <GuideLinks title="Avant d’acheter" guides={GUIDES_ACHAT} className="container-site mt-20 sm:mt-32" />
     </>
   );
 }
