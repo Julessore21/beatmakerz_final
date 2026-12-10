@@ -107,6 +107,10 @@ export default async function Page() {
           <p>
             On n’a relevé ni leurs prix ni leurs licences, donc on ne les note pas. Pour les juger toi-même, prends <GuideLink href="/web/guides/acheter-prod-rap-france">la liste à vérifier avant de payer</GuideLink>.
           </p>
+          <p>
+            Pour aller plus loin : <GuideLink href="/web/guides/beatmakerz-ou-beatstars">le duel Beatmakerz ou BeatStars</GuideLink>, <GuideLink href="/web/guides/alternative-airbit">l’alternative à Airbit</GuideLink> et{" "}
+            <GuideLink href="/web/guides/meilleur-site-instrus-rap">le comparatif des sites d’instrus</GuideLink>.
+          </p>
         </>
       ),
     },
