@@ -2,7 +2,7 @@ import { cheapest, fetchCatalogForPage, fetchCustomProdPrice, fetchLicenses, FOR
 import { FAQ_GROUPS } from "@/lib/faq";
 import { formatPrice } from "@/lib/format";
 import { PAGES } from "@/lib/seo";
-import { absoluteUrl, GUIDES, SITE } from "@/lib/site";
+import { absoluteUrl, GUIDE_GROUPS, GUIDES_PAGE, SITE } from "@/lib/site";
 
 /** Rendu à chaque lecture, comme le sitemap : prix et catalogue viennent de l'API (gardés 5 minutes), jamais figés à la construction. */
 export const dynamic = "force-dynamic";
@@ -67,8 +67,14 @@ export async function GET() {
     "",
     "## Guides",
     "",
-    ...GUIDES.map((g) => `- ${link(g.question, g.href)} : ${Object.values(PAGES).find((p) => p.path === g.href)?.description ?? g.label}`),
+    `Tous les guides, rangés par thème : ${absoluteUrl(GUIDES_PAGE)}`,
     "",
+    ...GUIDE_GROUPS.flatMap((group) => [
+      `### ${group.title}`,
+      "",
+      ...group.guides.map((g) => `- ${link(g.question, g.href)} : ${Object.values(PAGES).find((p) => p.path === g.href)?.description ?? g.label}`),
+      "",
+    ]),
     "## Questions fréquentes",
     "",
     ...FAQ_GROUPS.flatMap((g) => g.items.flatMap((it) => [`### ${it.q}`, "", it.a, ""])),
@@ -78,6 +84,7 @@ export async function GET() {
     `- ${link("Catalogue", "/web/catalogue")}`,
     `- ${link("Prod sur mesure", "/web/prodsurmesure")}`,
     `- ${link("Questions fréquentes", "/web/faq")}`,
+    `- ${link("Guides", GUIDES_PAGE)}`,
     `- ${link("Contact", "/web/contact")}`,
     `- ${link("Conditions générales de vente", PAGES.cgv.path)}`,
     `- ${link("Conditions générales d’utilisation", PAGES.cgu.path)}`,

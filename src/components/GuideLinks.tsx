@@ -3,9 +3,9 @@ import { ArrowUpRight } from "lucide-react";
 import { SectionBar } from "@/components/ui/SectionBar";
 
 /** Des guides en grands liens, au bas d'une page qui parle du même sujet. */
-export function GuideLinks({ title, guides, className }: { title: string; guides: readonly { href: string; question: string }[]; className?: string }) {
+export function GuideLinks({ title, guides, id, className }: { title: string; guides: readonly { href: string; question: string }[]; id?: string; className?: string }) {
   return (
-    <nav aria-label={title} className={className}>
+    <nav id={id} aria-label={title} className={className}>
       <SectionBar tag={title} />
       <ul className="divide-y divide-line border-b border-line">
         {guides.map((g) => (

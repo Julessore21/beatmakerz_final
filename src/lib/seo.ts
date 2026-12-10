@@ -54,6 +54,13 @@ export const PAGES = {
     index: true,
     updated: "2026-12-05",
   },
+  guides: {
+    path: "/web/guides",
+    title: "Guides : acheter une prod, licences, sur mesure · Beatmakerz",
+    description: "Tous les guides Beatmakerz rangés par thème : acheter une prod, choisir son premier son, comprendre les licences et les prix, commander une prod sur mesure.",
+    index: true,
+    updated: "2026-12-10",
+  },
   guideAcheter: {
     path: "/web/guides/acheter-prod-rap-france",
     title: "Où acheter une prod de rap en France ? · Beatmakerz",

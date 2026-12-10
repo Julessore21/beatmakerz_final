@@ -78,5 +78,24 @@ export const GUIDES_STYLES = [
   { href: "/web/guides/prods-cloud-rap-emo-trap", label: "Cloud rap et emo trap", question: "Où trouver des prods cloud rap ou emo trap ?" },
 ] as const;
 
-/** Tous les guides : le pied de page, les « à lire aussi » et le llms.txt lisent cette liste. */
+/** Tous les guides : la page Guides et le llms.txt lisent cette liste. */
 export const GUIDES = [...GUIDES_ACHAT, ...GUIDES_STYLES, ...GUIDES_LICENCE, ...GUIDES_SUR_MESURE] as const;
+
+export type GuideLink = { href: string; label: string; question: string };
+
+/** La page qui range tous les guides par thème ; le pied de page y mène, thème par thème. */
+export const GUIDES_PAGE = "/web/guides";
+
+/** Les quatre thèmes des guides, dans l'ordre de la page Guides ; « id » : l'ancre du thème sur cette page. */
+export const GUIDE_GROUPS: readonly { id: string; title: string; guides: readonly GuideLink[] }[] = [
+  { id: "acheter", title: "Avant d’acheter", guides: GUIDES_ACHAT },
+  { id: "styles", title: "Premier son et styles", guides: GUIDES_STYLES },
+  { id: "licence", title: "Licences et prix", guides: GUIDES_LICENCE },
+  { id: "sur-mesure", title: "Prod sur mesure", guides: GUIDES_SUR_MESURE },
+];
+
+/** Les « à lire aussi » d'un guide : les autres guides de son thème, pas les vingt autres. */
+export function guidesNear(href: string): GuideLink[] {
+  const group = GUIDE_GROUPS.find((g) => g.guides.some((x) => x.href === href));
+  return (group?.guides ?? GUIDES).filter((g) => g.href !== href);
+}

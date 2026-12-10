@@ -1,7 +1,7 @@
 import { type Beat } from "./catalog";
 import type { FaqItem } from "./faq";
 import { beatSeo, type PageSeo } from "./seo";
-import { absoluteUrl, SITE, SITE_URL } from "./site";
+import { absoluteUrl, GUIDES_PAGE, SITE, SITE_URL, type GuideLink } from "./site";
 
 /**
  * Le graphe JSON-LD de Beatmakerz : des blocs reliés par des @id stables, tirés des seules données du site
@@ -105,6 +105,33 @@ export function catalogueGraph(beats: Beat[]): Node {
   };
 }
 
+/** La page Guides : une page de collection, ses guides dans l'ordre affiché, et son fil d'Ariane. */
+export function guidesGraph(guides: readonly GuideLink[]): Node {
+  const url = absoluteUrl(GUIDES_PAGE);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: "Guides Beatmakerz",
+        isPartOf: { "@id": SITE_ID },
+        about: { "@id": ORG_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: guides.length,
+          itemListElement: guides.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(g.href), name: g.question })),
+        },
+      },
+      breadcrumbs([
+        { name: "Accueil", path: "/" },
+        { name: "Guides", path: GUIDES_PAGE },
+      ]),
+    ],
+  };
+}
+
 /** La FAQ : exactement les questions et réponses affichées sur la page. */
 export function faqGraph(items: FaqItem[]): Node {
   return {
@@ -158,6 +185,7 @@ export function guideArticleGraph({ page, headline, crumb, published, faq }: { p
       },
       breadcrumbs([
         { name: "Accueil", path: "/" },
+        { name: "Guides", path: GUIDES_PAGE },
         { name: crumb, path: page.path },
       ]),
     ],

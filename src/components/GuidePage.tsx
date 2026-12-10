@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import type { FaqItem } from "@/lib/faq";
 import { guideArticleGraph } from "@/lib/jsonld";
 import type { PageSeo } from "@/lib/seo";
-import { GUIDES } from "@/lib/site";
+import { GUIDES, GUIDES_PAGE, guidesNear } from "@/lib/site";
 
 export type GuideSection = { title: string; body: React.ReactNode };
 export type GuideSource = { href: string; label: string; note: string };
@@ -46,7 +46,7 @@ export function GuidePage({
   sources: GuideSource[];
 }) {
   const crumb = GUIDES.find((g) => g.href === page.path)?.label ?? title;
-  const others = GUIDES.filter((g) => g.href !== page.path);
+  const others = guidesNear(page.path);
   const all: GuideSection[] = [
     ...sections,
     {
@@ -82,6 +82,12 @@ export function GuidePage({
             <li>
               <Link href="/" className="inline-flex min-h-[44px] items-center text-fg-muted transition-colors hover:text-fg">
                 [ Accueil ]
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href={GUIDES_PAGE} className="inline-flex min-h-[44px] items-center text-fg-muted transition-colors hover:text-fg">
+                [ Guides ]
               </Link>
             </li>
             <li aria-hidden="true">/</li>
@@ -140,6 +146,9 @@ export function GuidePage({
                   </li>
                 ))}
               </ul>
+              <Link href={GUIDES_PAGE} className="mt-6 inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted transition-colors hover:text-fg">
+                [ Tous les guides ]
+              </Link>
             </nav>
           </article>
         </div>

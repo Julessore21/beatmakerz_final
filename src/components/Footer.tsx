@@ -1,23 +1,24 @@
 import Link from "next/link";
-import { GUIDES, LEGAL, NAV, SITE } from "@/lib/site";
+import { GUIDE_GROUPS, GUIDES_PAGE, LEGAL, NAV, SITE } from "@/lib/site";
+import { FooterCol } from "./FooterCol";
 
-/** Sur mobile, chaque lien fait au moins 44 px de haut : une cible facile à toucher au doigt. */
-const link = "inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-white underline-offset-[6px] hover:underline sm:min-h-0";
+/** Sur mobile, chaque lien fait au moins 44 px de haut : une cible facile à toucher au doigt. Jamais coupé en deux lignes. */
+const link = "inline-flex min-h-[44px] items-center whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-white underline-offset-[6px] hover:underline sm:min-h-0";
 
 /** Le pied de page : un grand bloc violet, le nom en très grand, les liens en mono entre crochets. */
 export function Footer() {
   return (
     <footer className="mt-32 bg-accent-deep text-white">
       <div className="container-site pb-8 pt-14 sm:pt-20">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <Col title="Navigation">
+        <div className="grid border-t border-white/25 sm:grid-cols-2 sm:gap-10 sm:border-0 lg:grid-cols-3 xl:grid-cols-[repeat(5,auto)] xl:justify-between">
+          <FooterCol title="Navigation">
             {[...NAV].map((n) => (
               <Link key={n.href} href={n.href} className={link}>
                 [ {n.label} ]
               </Link>
             ))}
-          </Col>
-          <Col title="Contact">
+          </FooterCol>
+          <FooterCol title="Contact">
             <a href={`mailto:${SITE.email}`} className={`${link} normal-case tracking-[0.04em]`}>
               [ {SITE.email} ]
             </a>
@@ -27,8 +28,8 @@ export function Footer() {
             <Link href="/web/account" className={link}>
               [ Mon compte ]
             </Link>
-          </Col>
-          <Col title="Réseaux">
+          </FooterCol>
+          <FooterCol title="Réseaux">
             <a href={SITE.socials.tiktok} target="_blank" rel="noreferrer" className={link}>
               [ TikTok ]
             </a>
@@ -38,21 +39,24 @@ export function Footer() {
             <a href={SITE.socials.youtube} target="_blank" rel="noreferrer" className={link}>
               [ YouTube ]
             </a>
-          </Col>
-          <Col title="Légal">
+          </FooterCol>
+          <FooterCol title="Légal">
             {LEGAL.map((l) => (
               <Link key={l.href} href={l.href} className={link}>
                 [ {l.label} ]
               </Link>
             ))}
-          </Col>
-          <Col title="Guides" wide>
-            {GUIDES.map((g) => (
-              <Link key={g.href} href={g.href} className={link}>
-                [ {g.label} ]
+          </FooterCol>
+          <FooterCol title="Guides">
+            <Link href={GUIDES_PAGE} className={link}>
+              [ Tous les guides ]
+            </Link>
+            {GUIDE_GROUPS.map((g) => (
+              <Link key={g.id} href={`${GUIDES_PAGE}#${g.id}`} className={link}>
+                [ {g.title} ]
               </Link>
             ))}
-          </Col>
+          </FooterCol>
         </div>
 
         {/* Le nom remplit exactement la largeur, quelle que soit l'écran. */}
@@ -69,15 +73,5 @@ export function Footer() {
         </div>
       </div>
     </footer>
-  );
-}
-
-/** Une colonne de liens ; « wide » : toute la largeur, les liens à la suite (les guides). */
-function Col({ title, wide = false, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
-  return (
-    <div className={wide ? "sm:col-span-2 lg:col-span-4" : undefined}>
-      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white">{title}</p>
-      <div className={`mt-4 flex flex-col items-start gap-x-6 gap-y-2.5 ${wide ? "sm:flex-row sm:flex-wrap" : ""}`}>{children}</div>
-    </div>
   );
 }

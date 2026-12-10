@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Beat } from "@/lib/catalog";
 import { FAQ_GROUPS } from "@/lib/faq";
-import { faqGraph, jsonLdText, ORG_ID, productGraph, siteGraph } from "@/lib/jsonld";
-import { SITE } from "@/lib/site";
+import { faqGraph, guidesGraph, jsonLdText, ORG_ID, productGraph, siteGraph } from "@/lib/jsonld";
+import { GUIDE_GROUPS, GUIDES, guidesNear, SITE } from "@/lib/site";
 
 const beat: Beat = {
   id: "b1",
@@ -46,6 +46,22 @@ describe("graphe JSON-LD", () => {
     const faq = faqGraph(items) as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
     expect(faq.mainEntity).toHaveLength(items.length);
     expect(faq.mainEntity[0]?.acceptedAnswer.text).toBe(items[0]?.a);
+  });
+
+  it("la page Guides liste chaque guide une fois, rangé dans un seul thème", () => {
+    const [page, crumbs] = graph(guidesGraph(GUIDES)) as unknown as [{ mainEntity: { numberOfItems: number } }, { itemListElement: { name: string }[] }];
+    expect(page.mainEntity.numberOfItems).toBe(GUIDES.length);
+    expect(crumbs.itemListElement.map((c) => c.name)).toEqual(["Accueil", "Guides"]);
+    const inGroups = GUIDE_GROUPS.flatMap((g) => g.guides.map((x) => x.href));
+    expect(new Set(inGroups).size).toBe(inGroups.length);
+    expect([...inGroups].sort()).toEqual(GUIDES.map((g) => g.href).sort());
+  });
+
+  it("un guide propose à lire les autres guides de son thème seulement", () => {
+    const near = guidesNear("/web/guides/prods-lofi").map((g) => g.href);
+    expect(near).toHaveLength(4);
+    expect(near).not.toContain("/web/guides/prods-lofi");
+    expect(near).toContain("/web/guides/beat-drill-premier-son");
   });
 
   it("n'écrit jamais de « < » qui fermerait la balise script", () => {
