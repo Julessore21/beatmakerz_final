@@ -187,3 +187,18 @@ input[type="range"].range::-moz-range-thumb {
   border-radius: 999px;
   background: #fff;
 }
+
+/* La vidéo d'accueil est un décor (demandé le 10/12/2026 : un appui l'ouvrait sur téléphone) : ni toucher, ni menu d'appui
+   long, ni commandes ou bouton de lecture du navigateur (iOS les montre quand l'économie d'énergie bloque la lecture). */
+video.video-decor {
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+video.video-decor::-webkit-media-controls,
+video.video-decor::-webkit-media-controls-panel,
+video.video-decor::-webkit-media-controls-overlay-play-button,
+video.video-decor::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}

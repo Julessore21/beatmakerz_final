@@ -197,8 +197,9 @@ function Hero({ latest, queue }: { latest: Beat | null; queue: Beat[] }) {
 
   return (
     <section ref={section} className="relative -mt-24 h-[100svh] min-h-[620px] sm:-mt-28">
+      {/* Le fond est un décor : aucun toucher ne l'atteint (un appui ouvrait la vidéo sur téléphone). */}
       <motion.div
-        className="absolute inset-0 overflow-hidden bg-ink-850"
+        className="pointer-events-none absolute inset-0 select-none overflow-hidden bg-ink-850"
         initial={reduce ? false : { clipPath: "inset(16% 12% 22% 12% round 36px)" }}
         animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }}
         transition={{ duration: 1.5, ease: EASE, delay: 0.15 }}
@@ -210,13 +211,19 @@ function Hero({ latest, queue }: { latest: Beat | null; queue: Beat[] }) {
               ref={(el) => {
                 refs.current[i] = el;
               }}
-              className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms]", i === active ? "opacity-100" : "opacity-0")}
+              className={cn("video-decor absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms]", i === active ? "opacity-100" : "opacity-0")}
               src={v.src}
               poster={v.poster}
               muted
               loop
               playsInline
               autoPlay={i === 0}
+              controls={false}
+              controlsList="nodownload nofullscreen noremoteplayback"
+              disablePictureInPicture
+              disableRemotePlayback
+              x-webkit-airplay="deny"
+              tabIndex={-1}
               preload={i === 0 ? "auto" : "metadata"}
               aria-hidden="true"
             />
