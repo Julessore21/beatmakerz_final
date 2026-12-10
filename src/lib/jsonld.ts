@@ -1,7 +1,7 @@
 import { type Beat } from "./catalog";
 import type { FaqItem } from "./faq";
 import { beatSeo, type PageSeo } from "./seo";
-import { absoluteUrl, GUIDES_PAGE, SITE, SITE_URL, type GuideLink } from "./site";
+import { ABOUT, absoluteUrl, GUIDES_PAGE, SITE, SITE_URL, type GuideLink } from "./site";
 
 /**
  * Le graphe JSON-LD de Beatmakerz : des blocs reliés par des @id stables, tirés des seules données du site
@@ -127,6 +127,21 @@ export function guidesGraph(guides: readonly GuideLink[]): Node {
       breadcrumbs([
         { name: "Accueil", path: "/" },
         { name: "Guides", path: GUIDES_PAGE },
+      ]),
+    ],
+  };
+}
+
+/** La page À propos : elle parle de l'organisation (mêmes @id que le reste du site), avec son fil d'Ariane. */
+export function aboutGraph(): Node {
+  const url = absoluteUrl(ABOUT.href);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "AboutPage", "@id": `${url}#page`, url, name: "À propos de Beatmakerz", inLanguage: "fr-FR", isPartOf: { "@id": SITE_ID }, about: { "@id": ORG_ID }, mainEntity: { "@id": ORG_ID } },
+      breadcrumbs([
+        { name: "Accueil", path: "/" },
+        { name: ABOUT.label, path: ABOUT.href },
       ]),
     ],
   };

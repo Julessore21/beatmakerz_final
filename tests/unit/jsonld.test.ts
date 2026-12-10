@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Beat } from "@/lib/catalog";
 import { FAQ_GROUPS } from "@/lib/faq";
-import { faqGraph, guidesGraph, jsonLdText, ORG_ID, productGraph, siteGraph } from "@/lib/jsonld";
+import { aboutGraph, faqGraph, guidesGraph, jsonLdText, ORG_ID, productGraph, siteGraph } from "@/lib/jsonld";
 import { GUIDE_GROUPS, GUIDES, guidesNear, SITE } from "@/lib/site";
 
 const beat: Beat = {
@@ -62,6 +62,13 @@ describe("graphe JSON-LD", () => {
     expect(near).toHaveLength(4);
     expect(near).not.toContain("/web/guides/prods-lofi");
     expect(near).toContain("/web/guides/beat-drill-premier-son");
+  });
+
+  it("la page À propos parle de l'organisation du site, avec les mêmes @id", () => {
+    const [page, crumbs] = graph(aboutGraph()) as unknown as [{ "@type": string; mainEntity: { "@id": string } }, { itemListElement: { name: string }[] }];
+    expect(page["@type"]).toBe("AboutPage");
+    expect(page.mainEntity["@id"]).toBe(ORG_ID);
+    expect(crumbs.itemListElement.map((c) => c.name)).toEqual(["Accueil", "À propos"]);
   });
 
   it("n'écrit jamais de « < » qui fermerait la balise script", () => {

@@ -54,6 +54,13 @@ export const PAGES = {
     index: true,
     updated: "2026-12-05",
   },
+  aPropos: {
+    path: "/web/a-propos",
+    title: "À propos : qui est Beatmakerz ? · Beatmakerz",
+    description: "Beatmakerz, c’est qui ? Des prods pour rappeurs vendues sur beatmakerz.fr et partagées chaque jour sur TikTok : licence, prod sur mesure, paiement par Stripe.",
+    index: true,
+    updated: "2026-12-10",
+  },
   guides: {
     path: "/web/guides",
     title: "Guides : acheter une prod, licences, sur mesure · Beatmakerz",
@@ -199,14 +206,14 @@ export const PAGES = {
     title: "Mentions légales · Beatmakerz",
     description: "Les mentions légales de Beatmakerz : éditeur du site, hébergement du site et des instrumentales, contact, propriété intellectuelle, cookies et droit applicable.",
     index: true,
-    updated: "2026-12-05",
+    updated: "2026-12-10",
   },
   politique: {
     path: "/web/politique",
     title: "Politique de confidentialité · Beatmakerz",
     description: "Comment Beatmakerz collecte, utilise et protège tes données : ce qui est collecté, pourquoi, avec qui c’est partagé, combien de temps, et comment agir.",
     index: true,
-    updated: "2026-12-05",
+    updated: "2026-12-10",
   },
   retractation: {
     path: "/web/retractation",

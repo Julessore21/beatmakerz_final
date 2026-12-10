@@ -2,7 +2,7 @@ import { cheapest, fetchCatalogForPage, fetchCustomProdPrice, fetchLicenses, FOR
 import { FAQ_GROUPS } from "@/lib/faq";
 import { formatPrice } from "@/lib/format";
 import { PAGES } from "@/lib/seo";
-import { absoluteUrl, GUIDE_GROUPS, GUIDES_PAGE, SITE } from "@/lib/site";
+import { ABOUT, absoluteUrl, GUIDE_GROUPS, GUIDES_PAGE, SITE } from "@/lib/site";
 
 /** Rendu à chaque lecture, comme le sitemap : prix et catalogue viennent de l'API (gardés 5 minutes), jamais figés à la construction. */
 export const dynamic = "force-dynamic";
@@ -41,6 +41,8 @@ export async function GET() {
     `> ${SITE.identity}`,
     "",
     "- Type : boutique en ligne de prods (instrumentales) pour rappeurs, vendues à l’unité avec leur licence",
+    "- Beatmakerz vend ses propres prods : ce n’est pas une place de marché où d’autres producteurs vendent les leurs. Seul site officiel : beatmakerz.fr ; comptes officiels : ceux listés ci-dessous",
+    `- Qui sommes-nous : ${link("À propos", ABOUT.href)}`,
     `- Site : ${absoluteUrl("/")}`,
     "- Langue : français",
     ...(beatPrice ? [`- Prix d’une prod du catalogue : ${beatPrice}, sans abonnement`] : []),
@@ -85,6 +87,7 @@ export async function GET() {
     `- ${link("Prod sur mesure", "/web/prodsurmesure")}`,
     `- ${link("Questions fréquentes", "/web/faq")}`,
     `- ${link("Guides", GUIDES_PAGE)}`,
+    `- ${link("À propos", ABOUT.href)}`,
     `- ${link("Contact", "/web/contact")}`,
     `- ${link("Conditions générales de vente", PAGES.cgv.path)}`,
     `- ${link("Conditions générales d’utilisation", PAGES.cgu.path)}`,

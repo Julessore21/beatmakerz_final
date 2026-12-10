@@ -33,6 +33,9 @@ export const NAV = [
   { href: "/web/faq", label: "FAQ" },
 ] as const;
 
+/** La page À propos : qui est Beatmakerz, en faits (pied de page, llms.txt). */
+export const ABOUT = { href: "/web/a-propos", label: "À propos" } as const;
+
 export const LEGAL = [
   { href: "/web/cgv", label: "Conditions de vente" },
   { href: "/web/cgu", label: "Conditions d’utilisation" },

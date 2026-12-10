@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GUIDE_GROUPS, GUIDES_PAGE, LEGAL, NAV, SITE } from "@/lib/site";
+import { ABOUT, GUIDE_GROUPS, GUIDES_PAGE, LEGAL, NAV, SITE } from "@/lib/site";
 import { FooterCol } from "./FooterCol";
 
 /** Sur mobile, chaque lien fait au moins 44 px de haut : une cible facile à toucher au doigt. Jamais coupé en deux lignes. */
@@ -12,7 +12,7 @@ export function Footer() {
       <div className="container-site pb-8 pt-14 sm:pt-20">
         <div className="grid border-t border-white/25 sm:grid-cols-2 sm:gap-10 sm:border-0 lg:grid-cols-3 xl:grid-cols-[repeat(5,auto)] xl:justify-between">
           <FooterCol title="Navigation">
-            {[...NAV].map((n) => (
+            {[...NAV, ABOUT].map((n) => (
               <Link key={n.href} href={n.href} className={link}>
                 [ {n.label} ]
               </Link>

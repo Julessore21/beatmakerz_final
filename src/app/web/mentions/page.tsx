@@ -1,7 +1,7 @@
 import { LegalPage, type LegalSection } from "@/components/LegalPage";
 
 export default function Page() {
-  return <LegalPage title="Mentions légales" updated="24 novembre 2026" current="/web/mentions" sections={sections} />;
+  return <LegalPage title="Mentions légales" updated="10 décembre 2026" current="/web/mentions" sections={sections} />;
 }
 
 const sections: LegalSection[] = [
@@ -16,7 +16,7 @@ const sections: LegalSection[] = [
   {
     title: "Hébergement du site",
     content: [
-      "Site : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis — cloudflare.com",
+      "Site : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis — vercel.com",
       "Serveur applicatif : Google Cloud (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande) — cloud.google.com",
       "Base de données : MongoDB Atlas (MongoDB, Inc.) — mongodb.com",
     ],

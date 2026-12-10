@@ -1,7 +1,7 @@
 import { LegalPage, type LegalSection } from "@/components/LegalPage";
 
 export default function Page() {
-  return <LegalPage title="Politique de confidentialité" updated="24 novembre 2026" current="/web/politique" sections={sections} />;
+  return <LegalPage title="Politique de confidentialité" updated="10 décembre 2026" current="/web/politique" sections={sections} />;
 }
 
 const sections: LegalSection[] = [
@@ -26,7 +26,7 @@ const sections: LegalSection[] = [
   {
     title: "3. Partage",
     content: [
-      "Stripe (paiement), Cloudflare (site et stockage des fichiers), Google Cloud (serveur applicatif) et MongoDB Atlas (base de données) : uniquement pour faire fonctionner le service.",
+      "Stripe (paiement), Vercel (site), Cloudflare (stockage des fichiers), Google Cloud (serveur applicatif) et MongoDB Atlas (base de données) : uniquement pour faire fonctionner le service.",
       "Autorités, si la loi l’exige.",
       "Vos données ne sont jamais vendues ni utilisées pour de la publicité.",
     ],
