@@ -113,6 +113,7 @@ export default async function Page() {
 
   const faq: FaqItem[] = [
     { q: "Quelle différence entre Airbit et Beatmakerz ?", a: "Airbit réunit les boutiques de plusieurs beatmakers. Beatmakerz est une seule boutique, française, avec un catalogue de rap et des prods sur mesure." },
+    { q: "Beatmakerz vend-il sur Airbit ?", a: "Non. Un profil Airbit porte le nom « Beatmakerz », mais ce n’est pas le nôtre. Nos prods ne s’achètent que sur beatmakerz.fr." },
     {
       q: "Combien coûte un beat sur Beatmakerz ?",
       a: `${beatPrice ? `Une prod du catalogue coûte ${beatPrice}, taxes comprises.` : "Le prix est affiché en euros sur chaque prod, taxes comprises."} Tu paies une fois, sans abonnement.`,

@@ -136,7 +136,7 @@ export const PAGES = {
     title: "Alternative à Airbit pour acheter des beats · Beatmakerz",
     description: "Une alternative à Airbit pour acheter des beats en français : ce qu’Airbit fait bien, ce qui peut te manquer, ce que Beatmakerz propose et quand rester là-bas.",
     index: true,
-    updated: "2026-12-08",
+    updated: "2026-12-10",
   },
   guideLivraison: {
     path: "/web/guides/telecharger-beat-apres-paiement",

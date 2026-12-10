@@ -155,6 +155,7 @@ export default async function AboutPage() {
             Beatmakerz vend ses propres prods : ce n’est pas une place de marché où d’autres producteurs vendent les leurs. Le seul site officiel est <strong className="font-medium text-fg">beatmakerz.fr</strong>, et nos comptes sont
             ceux cités plus haut.
           </p>
+          <p>Le profil « Beatmakerz » d’Airbit n’est pas le nôtre : nos prods ne s’achètent que sur beatmakerz.fr.</p>
           <div className="flex flex-wrap gap-2 pt-4">
             <Link href="/web/catalogue" className={pill("solid")}>
               [ Voir le catalogue ]

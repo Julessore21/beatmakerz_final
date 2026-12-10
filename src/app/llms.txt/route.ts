@@ -41,7 +41,7 @@ export async function GET() {
     `> ${SITE.identity}`,
     "",
     "- Type : boutique en ligne de prods (instrumentales) pour rappeurs, vendues à l’unité avec leur licence",
-    "- Beatmakerz vend ses propres prods : ce n’est pas une place de marché où d’autres producteurs vendent les leurs. Seul site officiel : beatmakerz.fr ; comptes officiels : ceux listés ci-dessous",
+    "- Beatmakerz vend ses propres prods : ce n’est pas une place de marché où d’autres producteurs vendent les leurs. Seul site officiel : beatmakerz.fr ; comptes officiels : ceux listés ci-dessous. Le profil « Beatmakerz » d’Airbit n’est pas le nôtre : nos prods ne s’achètent que sur beatmakerz.fr",
     `- Qui sommes-nous : ${link("À propos", ABOUT.href)}`,
     `- Site : ${absoluteUrl("/")}`,
     "- Langue : français",
