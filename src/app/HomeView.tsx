@@ -28,6 +28,8 @@ const VIDEOS = [
 ];
 const FALLBACK_GENRES = ["Trap", "Drill", "Cloud", "Lofi", "Boom bap", "Afro", "Rage"];
 const pill = "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors";
+// Boutons de la sélection : la même pilule de 44 px, en pleine case et moins de marge intérieure sur mobile pour tenir à deux par ligne.
+const pillTight = "inline-flex h-11 w-full min-w-0 items-center justify-center gap-2 rounded-full px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors sm:w-auto sm:px-5";
 
 /** L'accueil, côté navigateur : il reçoit le catalogue lu par le serveur (titres dans le HTML) et vit ensuite comme avant. */
 export function HomeView({ initialBeats }: { initialBeats: Beat[] | null }) {
@@ -331,8 +333,9 @@ function Showcase({ beat, index, total, queue }: { beat: Beat; index: number; to
                 </div>
               ))}
             </dl>
-            <div className="mt-5 flex flex-wrap gap-2 sm:mt-9">
-              <button type="button" onClick={() => toggle(beat, queue)} disabled={!beat.previewUrl} className={cn(pill, "bg-fg text-ink hover:bg-white/85 disabled:opacity-40")}>
+            {/* Mobile : l'ajout au panier en premier sur toute la largeur, Écouter et Fiche côte à côte dessous. Ordinateur : les trois sur une ligne. */}
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-9 sm:flex sm:flex-wrap">
+              <button type="button" onClick={() => toggle(beat, queue)} disabled={!beat.previewUrl} className={cn(pillTight, "bg-fg text-ink hover:bg-white/85 disabled:opacity-40")}>
                 {playing ? <Pause className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} /> : <Play className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />}
                 {playing ? "[ Pause ]" : "[ Écouter ]"}
               </button>
@@ -340,12 +343,12 @@ function Showcase({ beat, index, total, queue }: { beat: Beat; index: number; to
                 <button
                   type="button"
                   onClick={() => (inCart ? open() : void add(beat, price))}
-                  className={cn(pill, inCart ? "bg-accent-soft text-accent" : "bg-accent text-white hover:bg-accent/85")}
+                  className={cn(pillTight, "order-first col-span-2 sm:order-none", inCart ? "bg-accent-soft text-accent" : "bg-accent text-white hover:bg-accent/85")}
                 >
                   {inCart ? "[ Dans le panier ]" : `[ Ajouter · ${priceLabel} ]`}
                 </button>
               )}
-              <Link href={`/web/prod/${beat.id}`} className={cn(pill, "border border-line-strong text-fg-muted hover:text-fg")}>
+              <Link href={`/web/prod/${beat.id}`} className={cn(pillTight, "border border-line-strong text-fg-muted hover:text-fg")}>
                 [ Fiche ]
               </Link>
             </div>
