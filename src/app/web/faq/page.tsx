@@ -78,7 +78,7 @@ export default function FaqPage() {
         ))}
       </div>
 
-      <GuideLinks title="Licences et prix" guides={GUIDES_LICENCE} className="container-site mt-20 sm:mt-32" />
+      <GuideLinks title="Licences et prix" guides={GUIDES_LICENCE} all className="container-site mt-20 sm:mt-32" />
 
       {/* La bande claire de l'accueil : la question qui reste. */}
       <section className="-mb-32 mt-28 bg-[#F2F2F0] text-ink sm:mt-40">

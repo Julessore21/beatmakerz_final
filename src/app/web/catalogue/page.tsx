@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <Catalogue initialBeats={beats} />
         </Suspense>
       </div>
-      <GuideLinks title="Avant d’acheter" guides={GUIDES_ACHAT} className="container-site mt-20 sm:mt-32" />
+      <GuideLinks title="Avant d’acheter" guides={GUIDES_ACHAT} all className="container-site mt-20 sm:mt-32" />
       <GuideLinks title="Premier son et styles" guides={GUIDES_STYLES} className="container-site mt-16 sm:mt-24" />
     </>
   );
