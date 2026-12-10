@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { fetchCatalogForPage } from "@/lib/catalog";
 import { catalogueGraph } from "@/lib/jsonld";
-import { GUIDES_ACHAT } from "@/lib/site";
+import { GUIDES_ACHAT, GUIDES_STYLES } from "@/lib/site";
 import { GuideLinks } from "@/components/GuideLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { Catalogue } from "./Catalogue";
@@ -23,6 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </Suspense>
       </div>
       <GuideLinks title="Avant d’acheter" guides={GUIDES_ACHAT} className="container-site mt-20 sm:mt-32" />
+      <GuideLinks title="Premier son et styles" guides={GUIDES_STYLES} className="container-site mt-16 sm:mt-24" />
     </>
   );
 }
