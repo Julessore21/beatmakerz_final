@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FAQ_GROUPS, type FaqItem } from "@/lib/faq";
 import { faqGraph } from "@/lib/jsonld";
-import { SITE } from "@/lib/site";
+import { GUIDES_LICENCE, SITE } from "@/lib/site";
+import { GuideLinks } from "@/components/GuideLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { Accordion } from "@/components/ui/Accordion";
 import { RevealLines } from "@/components/fx/Reveal";
@@ -76,6 +77,8 @@ export default function FaqPage() {
           </section>
         ))}
       </div>
+
+      <GuideLinks title="Licences et prix" guides={GUIDES_LICENCE} className="container-site mt-20 sm:mt-32" />
 
       {/* La bande claire de l'accueil : la question qui reste. */}
       <section className="-mb-32 mt-28 bg-[#F2F2F0] text-ink sm:mt-40">

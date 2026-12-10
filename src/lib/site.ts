@@ -49,12 +49,34 @@ export const GUIDES_SUR_MESURE = [
   { href: "/web/guides/decrire-sa-prod", label: "Décrire sa prod", question: "Décris ta prod à un beatmaker et reçois le son que tu veux" },
 ] as const;
 
+/** Les guides sur les licences et les prix, aussi liés depuis la FAQ. */
+export const GUIDES_LICENCE = [
+  { href: "/web/guides/licence-exclusive-ou-non", label: "Exclusive ou non", question: "Licence exclusive ou non exclusive pour une prod : quelle différence ?" },
+  { href: "/web/guides/prix-licence-prod", label: "Prix d’une licence", question: "Combien coûte une licence de prod de rap ?" },
+  { href: "/web/guides/sortir-instru-spotify", label: "Sortir sur Spotify", question: "Acheter une instru et avoir le droit de la sortir sur Spotify" },
+  { href: "/web/guides/prod-royalty-free", label: "Prod royalty free", question: "C’est quoi une prod royalty free ?" },
+  { href: "/web/guides/abonnement-ou-unite", label: "Abonnement ou unité", question: "Abonnement ou prods à l’unité : fais le bon calcul" },
+] as const;
+
 /** Les guides pour acheter une prod, aussi liés depuis le catalogue. */
 export const GUIDES_ACHAT = [
   { href: "/web/guides/acheter-prod-rap-france", label: "Acheter une prod", question: "Où acheter une prod de rap en France ?" },
   { href: "/web/guides/alternative-francaise-beatstars", label: "Alternative à BeatStars", question: "Une alternative française à BeatStars pour acheter des prods ?" },
   { href: "/web/guides/type-beats-francais", label: "Type beats français", question: "Où trouver des type beats français de qualité ?" },
+  { href: "/web/guides/meilleur-site-instrus-rap", label: "Meilleur site d’instrus", question: "Quel est le meilleur site pour acheter des instrus de rap ?" },
+  { href: "/web/guides/beatmakerz-ou-beatstars", label: "Beatmakerz ou BeatStars", question: "Beatmakerz ou BeatStars : lequel choisir ?" },
+  { href: "/web/guides/alternative-airbit", label: "Alternative à Airbit", question: "Une alternative à Airbit pour acheter des beats ?" },
+  { href: "/web/guides/telecharger-beat-apres-paiement", label: "Livré dès le paiement", question: "Quel site de beats livre les fichiers dès le paiement ?" },
+] as const;
+
+/** Les guides du premier son et des styles, aussi liés depuis le catalogue. */
+export const GUIDES_STYLES = [
+  { href: "/web/guides/instrus-premier-morceau", label: "Premier morceau", question: "Où trouver des instrus pour sortir mon premier morceau ?" },
+  { href: "/web/guides/prod-trap-pas-chere", label: "Prod trap pas chère", question: "Où trouver une prod trap pas chère pour poser ?" },
+  { href: "/web/guides/beat-drill-premier-son", label: "Beat drill", question: "Où acheter un beat drill pour un premier son ?" },
+  { href: "/web/guides/prods-lofi", label: "Prods lofi", question: "Où trouver des prods lofi à acheter pour poser ?" },
+  { href: "/web/guides/prods-cloud-rap-emo-trap", label: "Cloud rap et emo trap", question: "Où trouver des prods cloud rap ou emo trap ?" },
 ] as const;
 
 /** Tous les guides : le pied de page, les « à lire aussi » et le llms.txt lisent cette liste. */
-export const GUIDES = [...GUIDES_ACHAT, ...GUIDES_SUR_MESURE] as const;
+export const GUIDES = [...GUIDES_ACHAT, ...GUIDES_STYLES, ...GUIDES_LICENCE, ...GUIDES_SUR_MESURE] as const;
